@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptivna ikona: pozadie appky + kresba z ikony stranky (ikona-512.png) v strednych
+     72 dp zo 108 - to je cast, ktoru launcher ukaze (zaobleny stvorec, kruh...). -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/pozadie" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>

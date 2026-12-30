@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pozadie spustaca: ta ista ikona ako na systemovej uvodnej obrazovke aj v uvodnej
+     obrazovke Chrome (288 dp v strede), aby od tuknutia po stranku nic neblikalo. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/pozadie" />
+    <item android:gravity="center" android:width="288dp" android:height="288dp"
+        android:drawable="@drawable/uvod_ikona" />
+</layer-list>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+: uvodna obrazovka systemu - ikona na pozadi appky -->
+    <style name="Spustac" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/spustac_pozadie</item>
+        <item name="android:statusBarColor">@color/pozadie</item>
+        <item name="android:navigationBarColor">@color/pozadie</item>
+        <item name="android:windowSplashScreenBackground">@color/pozadie</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/uvod_ikona</item>
+    </style>
+</resources>

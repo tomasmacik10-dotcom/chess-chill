@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- spustac nema obsah - kym sa otvori Chrome, je vidiet len pozadie appky -->
+    <style name="Spustac" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/spustac_pozadie</item>
+        <item name="android:statusBarColor">@color/pozadie</item>
+        <item name="android:navigationBarColor">@color/pozadie</item>
+    </style>
+</resources>

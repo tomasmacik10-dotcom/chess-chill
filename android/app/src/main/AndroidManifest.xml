@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- sluzba v popredi pre vyhodnotenie hry (krok 11c2): oznamenie, beh pri zhasnutej
+         obrazovke (procesor nesmie zaspat) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- bez tychto dotazov Android 11+ prehliadac s Custom Tabs appke neukaze -->
+    <queries>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+
+    <!-- Tovaren: kanal sprav od Chrome obsluhuje vlastna sluzba Kanal (obnova spojenia) -->
+    <application
+        android:appComponentFactory="app.chesschill.Tovaren"
+        tools:replace="android:appComponentFactory"
+        android:label="Chess Chill"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@style/Spustac">
+
+        <!-- Spustac: otvori chesschill.app v Chrome ako TWA (na celu obrazovku, bez adresy) -->
+        <activity android:name=".Spustac"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- cez neho dostane Chrome obrazok uvodnej obrazovky (TrustedWebUtils.transferSplashImage) -->
+        <provider android:name="androidx.core.content.FileProvider"
+            android:authorities="app.chesschill.subory"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/subory" />
+        </provider>
+
+        <!-- kanal sprav TWA (krok 11c - motor): Chrome sa k nej pripaja; bez nej
+             requestPostMessageChannel vrati false (overene v skuske 19.12.2026) -->
+        <service android:name="androidx.browser.customtabs.PostMessageService"
+            android:exported="true" />
+
+        <!-- vyhodnotenie hry na pozadi (krok 11c2) -->
+        <service android:name=".Sluzba"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Chess engine analysis of a saved game, started by the user, continues while the screen is off" />
+        </service>
+
+        <!-- kratke priehladne okno: otazka na opravnenie oznameni -->
+        <activity android:name=".Ziadost"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true" />
+
+        <!-- prispevok cez Google Play (krok 12c): platobne okno potrebuje aktivitu appky -->
+        <activity android:name=".Platba"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density"
+            android:excludeFromRecents="true" />
+
+        <!-- tuknutie na oznamenie o konci vyhodnotenia -->
+        <activity android:name=".Otvor"
+            android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:noHistory="true" />
+
+        <!-- Obnova spojenia: stranka ju otvori odkazom intent:, ked system proces balicka ukoncil.
+             Nic nezobrazi, hned sa zavrie -->
+        <activity android:name=".Spojenie"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:noHistory="true">
+            <intent-filter>
+                <action android:name="app.chesschill.SPOJENIE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
