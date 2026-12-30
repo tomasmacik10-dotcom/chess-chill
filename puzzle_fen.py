@@ -2689,7 +2689,7 @@ PREKLAD_VETY = [
     ("na začiatok zoznamu", "na začátek seznamu", "to the start of the list", "zum Anfang der Liste",
      "au début de la liste", "all'inizio dell'elenco", "al principio de la lista", "na początek listy",
      "para o início da lista", "naar het begin van de lijst"),
-    ("na predošlú obrazovku", "na předchozí obrazovku", "to the previous screen", "zum vorherigen Bildschirm",
+    ("na predchádzajúcu obrazovku", "na předchozí obrazovku", "to the previous screen", "zum vorherigen Bildschirm",
      "vers l'écran précédent", "alla schermata precedente", "a la pantalla anterior", "do poprzedniego ekranu",
      "para a tela anterior", "naar het vorige scherm"),
     ("O aplikácii", "O aplikaci", "About the app",
@@ -5444,7 +5444,7 @@ PREKLAD_VETY = [
      "Trwa pobieranie zadań z następnego przedziału ({n}%).",
      "A próxima faixa de níveis ainda está sendo baixada ({n}%).",
      "Het volgende niveaubereik wordt nog gedownload ({n}%)."),
-    ("Predošlé pásmo sa ešte sťahuje ({n} %).",
+    ("Predchádzajúce pásmo sa ešte sťahuje ({n} %).",
      "Předchozí pásmo se ještě stahuje ({n} %).",
      "Puzzles in the previous range are still downloading ({n}%).",
      "Der vorherige Stufenbereich wird noch geladen ({n} %).",
@@ -5478,7 +5478,7 @@ PREKLAD_VETY = [
      "Ukryj rozwiązanie",
      "Ocultar solução",
      "Oplossing verbergen"),
-    ("Predošlá úloha", "Předchozí úloha", "Previous puzzle",
+    ("Predchádzajúca úloha", "Předchozí úloha", "Previous puzzle",
      "Vorherige Aufgabe",
      "Problème précédent",
      "Problema precedente",
@@ -15429,7 +15429,7 @@ function obnovTextCakania() {{
   let veta;
   if (offline) veta = 'Úlohy sa stiahnu, keď budeš online.';
   else if (cakanie.druh === 'karta') veta = 'Pripravujem úlohy… ' + n + ' %';
-  else veta = (cakanie.smer > 0 ? 'Ďalšie' : 'Predošlé') + ' pásmo sa ešte sťahuje (' + n + ' %).';
+  else veta = (cakanie.smer > 0 ? 'Ďalšie' : 'Predchádzajúce') + ' pásmo sa ešte sťahuje (' + n + ' %).';
   const karta = cakanie.druh === 'karta' ? kartaCakania : aktivna;
   const st = karta && karta.querySelector('.stav');
   if (st) {{ st.textContent = T(veta); st.className = 'stav'; }}
@@ -30573,14 +30573,14 @@ const VYSVETLIVKY_IKON = [
   ['.analyzuj svg', ['Analyzovať pozíciu', 'Prejsť k analýze']],
   ['.napoveda .zar1', ['Nápoveda'], 'prvý stupeň nápovedy'],
   ['.napoveda .zar2', ['Ukázať ťah'], 'druhý stupeň nápovedy'],
-  ['.predMoment svg', ['Predošlá úloha', 'Predchádzajúci kľúčový moment']],
+  ['.predMoment svg', ['Predchádzajúca úloha', 'Predchádzajúci kľúčový moment']],
   ['.dalMoment svg', ['Ďalšia úloha', 'Ďalší kľúčový moment']],
   ['.vyhPokracovanie svg', ['Ukázať pokračovanie']],
   ['#partiaVzdat svg', ['Vzdať sa']],
   ['#menu', ['Ďalšie'], 'ponuka s ďalšími možnosťami'],
   ['V hlavičke'],
   ['#domovTlacidlo svg', ['Domov']],
-  ['#spatTlacidlo svg', ['Späť'], 'na predošlú obrazovku'],
+  ['#spatTlacidlo svg', ['Späť'], 'na predchádzajúcu obrazovku'],
   ['#nahorTlacidlo svg', ['Prejsť nahor'], 'na začiatok zoznamu'],
   ['Inde'],
   ['#aiZavri svg', ['Zavrieť']],
@@ -38170,7 +38170,7 @@ ITEM = """<div class="p" data-id="{pid}" data-rating="{rating}"
      <button class="hrat" hidden>Hrať na šachovnici</button>
      <span class="radVpravo">
        <button class="predosla ikonaBtn"
-               aria-label="Predošlá úloha" title="Predošlá úloha">{ikona_predosla}</button>
+               aria-label="Predchádzajúca úloha" title="Predchádzajúca úloha">{ikona_predosla}</button>
        <button class="dalsia ikonaBtn"
                aria-label="Ďalšia úloha" title="Ďalšia úloha">{ikona_dalsia}</button>
      </span></p>
