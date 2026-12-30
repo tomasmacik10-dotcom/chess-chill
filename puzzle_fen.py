@@ -519,6 +519,9 @@ const jeKoncovky = (url) => url.endsWith(KONCOVKY.slice(1));
 // nemaze.
 const CACHE_ULOH = 'sachove-ulohy-pasma';
 const SIET_CAKAM_MS = 4000;
+// Zapis o poslednom otvoreni stranky (30.12.2026): ako prisla (zo siete / z pamate) a kolko trvala
+// siet. Cita ho stranka (START_KEY) - hlada sa, preco nova verzia niekedy pride az na druhe otvorenie.
+const CACHE_STARTU = 'sachove-start';
 const jeUloha = (url) => /\\/ulohy-\\d{{4}}\\.json$/.test(url);
 
 self.addEventListener('install', (e) => {{
@@ -534,7 +537,7 @@ self.addEventListener('install', (e) => {{
 self.addEventListener('activate', (e) => {{
   e.waitUntil(caches.keys().then((mena) =>
     Promise.all(mena.filter((m) => m !== CACHE && m !== CACHE_MOTORA && m !== CACHE_ULOH
-                                   && m !== CACHE_KONCOVIEK)
+                                   && m !== CACHE_KONCOVIEK && m !== CACHE_STARTU)
                     .map((m) => caches.delete(m)))));
   self.clients.claim();
 }});
@@ -586,11 +589,20 @@ self.addEventListener('fetch', (e) => {{
   // > Stranka (25.12.2026): chyba servera (5xx) ani wifi bez internetu nesmie zakryt appku, ktora
   // > je v zariadeni cela. Bez odpovede do SIET_CAKAM_MS sa ukaze ulozena kopia; nova verzia sa
   // > medzitym ulozi a ukaze pri dalsom otvoreni. Bez kopie sa caka na siet ako predtym.
-  const pomaly = new Promise((ok) => setTimeout(ok, SIET_CAKAM_MS)).then(zPamate).then((z) => z || siet);
-  e.waitUntil(siet.catch(() => {{}}));
-  e.respondWith(Promise.race([
-    siet.then((o) => o.status >= 500 ? zPamate().then((z) => z || o) : o).catch(zPamate), pomaly,
-  ]));
+  const start = {{ t: Date.now(), ako: 'siet' }};
+  const pamat = (preco) => {{ if (!start.hotovo) start.ako = 'pamat: ' + preco; return zPamate(); }};
+  const pomaly = new Promise((ok) => setTimeout(ok, SIET_CAKAM_MS)).then(() => pamat('cas')).then((z) => z || siet);
+  const odpoved = Promise.race([
+    siet.then((o) => o.status >= 500 ? pamat('stav ' + o.status).then((z) => z || o) : o)
+      .catch((x) => pamat(String(x).slice(0, 80))), pomaly,
+  ]);
+  e.waitUntil(Promise.all([
+    siet.then((o) => {{ start.stav = o.status; }}, (x) => {{ start.chyba = String(x).slice(0, 80); }})
+      .then(() => {{ start.ms = Date.now() - start.t; }}),
+    odpoved.then(() => {{ start.hotovo = Date.now() - start.t; }}, () => {{}}),
+  ]).then(() => new URL('./', self.registration.scope).pathname === cesta && caches.open(CACHE_STARTU)
+    .then((c) => c.put('./start', new Response(JSON.stringify(start))))).catch(() => {{}}));
+  e.respondWith(odpoved);
 }});
 """
 
@@ -30695,7 +30707,7 @@ document.getElementById('verziaTlacidlo').addEventListener('click', () => {{
 const ZALOHA_FORMAT = 'chess-chill-zaloha', ZALOHA_VERZIA = 1;
 const ZALOHA_KEY = 'lichess-puzzle-zaloha';         // {{ cas }} poslednej zalohy (pripomienka, 8b)
 const LS_PREDPONA = 'lichess-puzzle-';
-const LS_MIMO_ZALOHY = [ZALOHA_KEY, 'lichess-puzzle-api-kluc', 'lichess-puzzle-api-priestor',
+const LS_MIMO_ZALOHY = [ZALOHA_KEY, 'lichess-puzzle-start', 'lichess-puzzle-api-kluc', 'lichess-puzzle-api-priestor',
                         'lichess-puzzle-napovedy', 'lichess-puzzle-ai-vyska'];
 const DB_ZALOHY = [HRY_STORE, ULOHY_STORE, ULOHY_STAV_STORE, HODNOTENIA_STORE];
 const zalohaDialog = document.getElementById('zalohaDialog');
@@ -37816,6 +37828,31 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {{
       .catch(() => {{ /* nevadi */ }});
   }});
 }}
+
+// > ZAPIS O OTVORENI (30.12.2026, v593, suhlas pouzivatela): nova verzia sa pouzivatelovi na datach
+// > niekedy ukaze az na druhe otvorenie, na telefone sa to vyvolat nepodarilo. Preto si appka ulozi
+// > poslednych 20 otvoreni: cas, verziu, cakanie na server a co podal service worker. Zostava len
+// > v zariadeni, do zalohy nejde, Vymazať všetky údaje ho zmaze. Hrac nic nevidi. Po najdeni priciny
+// > ho zrusit. Precitat: JSON.parse(localStorage['lichess-puzzle-start']).
+const START_KEY = 'lichess-puzzle-start';
+(() => {{
+  const zaciatok = Date.now() - performance.now();
+  const zapis = async () => {{
+    try {{
+      const n = performance.getEntriesByType('navigation')[0] || {{}}, siet = navigator.connection || {{}};
+      const o = {{ t: Math.round(zaciatok), v: document.getElementById('verzia').textContent.trim().slice(0, 7),
+        typ: n.type, ms: Math.round(n.responseStart || 0), siet: siet.type || siet.effectiveType || '', online: navigator.onLine }};
+      const z = window.caches && await (await caches.open('sachove-start')).match('./start');
+      const sw = z && await z.json();
+      if (sw && Math.abs(sw.t - zaciatok) < 60000) o.sw = sw;
+      const l = JSON.parse(localStorage.getItem(START_KEY) || '[]').filter((x) => x.t !== o.t);
+      localStorage.setItem(START_KEY, JSON.stringify([...l, o].slice(-20)));
+    }} catch (e) {{ /* nevadi */ }}
+  }};
+  // druhykrat neskor - pri pomalej sieti dopise service worker svoj zapis az po jej dobehnuti
+  setTimeout(zapis, 8000);
+  setTimeout(zapis, 45000);
+}})();
 
 // Appka sa otvara na domovskej obrazovke. Skok na prvu nevyriesenu ulohu si urobi
 // ukazObrazovku('ulohy') az pri vstupe do zoznamu - dovtedy je zoznam skryty a rolovat
