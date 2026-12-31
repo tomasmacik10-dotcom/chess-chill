@@ -6384,15 +6384,6 @@ PREKLAD_VETY = [
      "Potem zbiłby ci jeszcze {DR}.",
      "Depois, ainda capturaria {DR}.",
      "Daarna zou hij ook {DR} slaan."),
-    ("Získal by tým aj ďalšiu výhodu.", "Získal by tím i další výhodu.",
-     "This would also give them a further advantage.",
-     "Damit würde er sich auch einen weiteren Vorteil verschaffen.",
-     "Il obtiendrait aussi un autre avantage.",
-     "Otterrebbe anche un ulteriore vantaggio.",
-     "También obtendría otra ventaja.",
-     "Zyskałby przy tym dodatkową przewagę.",
-     "Com isso, ainda ganharia outra vantagem.",
-     "Hij zou daarmee ook nog een ander voordeel krijgen."),
     # Preco je moj tah chyba, ked trener / Vyhodnoť menuje len lepsi tah (2.12.2026,
     # rozhodnutie pouzivatela): A - prilezitost som znicil sam, B - super by sa ubranil,
     # D - tu istu figurku som vzal inou figurkou.
@@ -6850,15 +6841,6 @@ PREKLAD_VETY = [
      "Lepiej zbić {A} {I}.",
      "É melhor capturar {A} {I.s}.",
      "Het is beter om {A} {I.s} te slaan."),
-    ("Získal by si tým aj ďalšiu výhodu.", "Získal bys tím i další výhodu.",
-     "You would also gain a further advantage.",
-     "Damit würdest du dir auch einen weiteren Vorteil verschaffen.",
-     "Tu obtiendrais aussi un autre avantage.",
-     "Otterresti anche un ulteriore vantaggio.",
-     "También obtendrías otra ventaja.",
-     "Zyskałbyś przy tym dodatkową przewagę.",
-     "Com isso, você ainda ganharia outra vantagem.",
-     "Je zou daarmee ook nog een ander voordeel krijgen."),
     # "Navyše …" za vetou o prehliadnutom mate (18.10.2026) - inak dve "Prehliadol si" za sebou
     ("Navyše ti súper môže zobrať {A}.", "Navíc ti soupeř může sebrat {A}.",
      "The opponent can also take your {A.holy}.",
@@ -13672,6 +13654,9 @@ document.documentElement.lang = JAZYK_APPKY;
   #mojePrazdne {{ text-align: center; padding: 6rem 1rem 0; display: flex; flex-direction: column;
                   gap: 1rem; }}
   #mojePrazdne[hidden] {{ display: none; }}
+  /* bez ulohy na obrazovke by polozky ponuky k ulohe neurobili nic (31.12.2026) */
+  body.mojeBezUlohy :is(#oznacHotovu, #otvorVyhHry, #naAnalyzu, #partiaKopirovat, #nahlasit),
+  body.mojeZiadne #prepniSadu {{ display: none; }}
   #mojePocty {{ flex-basis: 100%; text-align: right; font-size: .875rem; color: var(--tlmene); }}
   #mojePocty[hidden] {{ display: none; }}
   #mojePrazdne p {{ margin: 0; }}
@@ -15998,11 +15983,21 @@ async function skocMoje(prva) {{
   if (!prva) try {{ kotva = localStorage.getItem(MOJE_KOTVA_KEY); }} catch {{ /* bez ulozenia */ }}
   const u = mojeZoznam.find((x) => x.id === kotva) || mojeZoznam[0];
   if (!u) {{ zavriAktivnu(); ukazMojePrazdne(spolu); return false; }}
-  document.getElementById('mojePrazdne').hidden = true;
+  skryMojePrazdne();
   ukazUlohu(u);
   return true;
 }}
+// > Prazdna obrazovka (31.12.2026, otazka pouzivatela "co otvori ⋮?"): Označiť ako vyriešenú, Prejsť
+// > k analýze, Skopírovať FEN… tam nerobili nic a Vyriešené úlohy len ohlasili, ze ziadne nie su -
+// > zostanu pocty a Moje časté chyby; Vyriešené úlohy, len ked nejake ulohy su. Triedy na body, nie
+// > hidden: to prepisuje ukazObrazovku aj aktualizujPatu.
+function skryMojePrazdne() {{
+  document.getElementById('mojePrazdne').hidden = true;
+  document.body.classList.remove('mojeBezUlohy', 'mojeZiadne');
+}}
 function ukazMojePrazdne(spolu) {{
+  document.body.classList.add('mojeBezUlohy');
+  document.body.classList.toggle('mojeZiadne', !spolu && !vyrieseneSada);
   const el = document.getElementById('mojePrazdne');
   el.querySelector('.mojePrazdneVeta').textContent = T(mojeFilter
     ? (vyrieseneSada ? 'Zatiaľ nemáš vyriešenú žiadnu úlohu s týmto motívom.'
@@ -19822,7 +19817,9 @@ function branieSoSachom(fen, uci) {{
 // >   vymena (o 1 pesiaka) a ta figurka vysvetli aspon polovicu zvysku straty, pomenuje sa
 // >   najcennejsia: "Potom by ti vzal aj dámu." (screenshot 1 - ♘xf7 s dvojitym sachom
 // >   a potom ♘xd8);
-// > - inak vseobecne "Získal by tým aj ďalšiu výhodu." (napr. rozpad postavenia krala);
+// > - inak nic. Do 31.12.2026 tu bola vseobecna veta "Získal by tým aj ďalšiu výhodu." - zrusena
+// >   (rozhodnutie pouzivatela): motor hodnoti figurku v strednej hre vyssie nez CENA_FIGURKY
+// >   (kon ~5-6, dama ~11-14), takze vychadzala aj pri strate jedinej figurky a nebola pravdiva;
 // > - pri malom zvysku nic (5.11.2026 najprv hranica 2 pesiaky bez pohladu do linie - pri
 // >   inej pozicii vyslo "ďalšia výhoda" za jedneho pesiaka).
 // > `strata` v centipesiakoch (rozdiel z verdiktu), `zisk` v pesiakoch, `pv` linia z pozicie
@@ -19843,8 +19840,7 @@ const DRUHA_FIGURKA = {{ q: 'druhú dámu', r: 'druhú vežu', b: 'druhého stre
 function dovetokBrania(fenPo, pv, zisk, strata, zrkadlo, uci) {{
   if (typeof strata !== 'number' || typeof zisk !== 'number') return '';
   if (strata / 100 - zisk <= DOVETOK_ZVYSOK) return '';
-  const vseob = zrkadlo ? ' Získal by si tým aj ďalšiu výhodu.' : ' Získal by tým aj ďalšiu výhodu.';
-  if (!Array.isArray(pv) || !pv.length) return vseob;
+  if (!Array.isArray(pv) || !pv.length) return '';
   const {{ netto, najviac, pole, prva, sach }} = materialLinie(fenPo, pv, DOVETOK_LINIA, uci);
   // pomenuje sa len figurka, ktora vysvetli aspon polovicu zvysku straty (ako prednost
   // brania v treneri) - "Potom by ti vzal aj pešiaka." pri strate 4 pesiakov by zavadzalo
@@ -19856,7 +19852,7 @@ function dovetokBrania(fenPo, pv, zisk, strata, zrkadlo, uci) {{
     return (zrkadlo ? ' Potom by si mu zobral aj ' : ' Potom by ti zobral aj ') + co +
       (sach && !zrkadlo ? (co.includes(',') ? ',' : '') + ' a dal ti ' + sach : '') + '.';
   }}
-  return vseob;
+  return '';
 }}
 
 // Material z prvych `n` poltahov linie `pv` z pozicie `fen` z pohladu strany na tahu
@@ -25065,7 +25061,7 @@ function ukazObrazovku(ktora) {{
   // aktualizujPatu() - jediny majitel toho textu (viď tam).
   if (ktora === 'ulohy') nadpisRezimu.textContent = T(mojeRezim ? 'Úlohy z mojich hier' : 'Šachové úlohy');
   // prazdny stav uloh z mojich hier patri len tomu rezimu (ukaze ho skocMoje)
-  if (ktora !== 'ulohy' || !mojeRezim) document.getElementById('mojePrazdne').hidden = true;
+  if (ktora !== 'ulohy' || !mojeRezim) skryMojePrazdne();
   // filter uloh podla motivu plati len do odchodu domov (9.12.2026)
   if (ktora === 'domov' && mojeFilter) {{
     mojeFilter = null;
@@ -26131,19 +26127,23 @@ function platniHraci(h) {{
 }}
 
 // > Koncovky sa pri prvom pouziti stahuju (25.12.2026): Zrušiť pocas cakania ich nesmie spustit
-// > a rozohrana koncovka sa zahodi az ked je nova naozaj nacitana. Vracia koncovku alebo null.
+// > a rozohrana koncovka sa zahodi az ked je nova naozaj nacitana.
+// > `spusti` sa vola HNED po zatvoreni okna, v tom istom kroku (31.12.2026, najdene pri skuske prveho
+// > spustenia): kym sa koncovka vracala cez await, MutationObserver okna (oknoZmena) videl este domov,
+// > vratil zaznam v historii a popstate hraca hned po spusteni vratil z koncovky do okna.
 let koncCakanie = 0;
-async function cakajNaKoncovku(nacitaj) {{
+async function cakajNaKoncovku(nacitaj, spusti) {{
   const token = ++koncCakanie, rezim = dialogRezim;
   partiaZacatBtn.disabled = true;
   let z = null;
   try {{ z = await nacitaj(); }} catch {{ /* bez siete */ }}
   finally {{ if (token === koncCakanie) overZacat(); }}
-  if (token !== koncCakanie || partiaDialog.hidden) return null;
+  if (token !== koncCakanie || partiaDialog.hidden) return;
   partiaDialog.hidden = true;
-  if (!z) {{ hlasenie(T('Koncovky sa nepodarilo načítať.')); return null; }}
+  if (!z) {{ hlasenie(T('Koncovky sa nepodarilo načítať.')); return; }}
   zabudniPartiu(rezim);
-  return z;
+  koncZVolby = false;
+  spusti(z);
 }}
 
 document.getElementById('partiaZacat').addEventListener('click', async () => {{
@@ -26177,10 +26177,7 @@ document.getElementById('partiaZacat').addEventListener('click', async () => {{
     zavriZoznam();
     const uroven = Number(partiaVyber.value) || 0;
     zapisLS(KONC_SILA_KEY, String(uroven));
-    const z = await cakajNaKoncovku(() => vyberKoncovku(pasmoKoncoviek()));
-    if (!z) return;
-    koncZVolby = false;
-    zacniKoncovku(z, uroven);
+    await cakajNaKoncovku(() => vyberKoncovku(pasmoKoncoviek()), (z) => zacniKoncovku(z, uroven));
     return;
   }}
   if (dialogRezim === 'dohranie') {{            // Dohrať úlohu (7f)
@@ -26195,11 +26192,8 @@ document.getElementById('partiaZacat').addEventListener('click', async () => {{
     const uroven = Number(partiaVyber.value) || 0;
     zapisLS(KONC_MAT_SILA_KEY, String(uroven));
     const kat = zvolenyMaterial();
-    const z = await cakajNaKoncovku(async () => MATY[kat] ? noveMaty(kat)
-      : vyberZListu((await nacitajKoncovky()).kat[kat] || []));
-    if (!z) return;
-    koncZVolby = false;
-    zacniKoncovku(z, uroven);
+    await cakajNaKoncovku(async () => MATY[kat] ? noveMaty(kat)
+      : vyberZListu((await nacitajKoncovky()).kat[kat] || []), (z) => zacniKoncovku(z, uroven));
     return;
   }}
   if (dialogRezim !== 'pocitac') {{
