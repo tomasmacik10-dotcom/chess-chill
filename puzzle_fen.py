@@ -13725,14 +13725,13 @@ document.documentElement.lang = JAZYK_APPKY;
   #chybyDialog .partia-okno {{ font-size: .875rem; }}
   .chybyUvod, #chybyPriebehText {{ margin: .45rem 0; }}
   .chybyTlm {{ margin: .45rem 0; font-size: .8125rem; opacity: var(--tlmene); }}
-  /* tabulka Motiv | Chyby | Úlohy (31.12.2026), "bez konkretneho motivu" za vyraznejsou ciarou */
+  /* tabulka Motiv | Chyby | Úlohy (31.12.2026) */
   .chybyZoznam {{ width: 100%; border-collapse: collapse; margin: .6rem 0; }}
   .chybyZoznam :is(th, td) {{ padding: .3rem 0 .3rem .9rem; text-align: right; vertical-align: top;
                              font-weight: 400; border-bottom: 1px solid rgba(237, 218, 184, .15); }}
   .chybyZoznam :is(th, td):first-child {{ padding-left: 0; text-align: left; width: 100%; }}
   .chybyZoznam tr:last-child td {{ border-bottom: none; }}
   .chybyZoznam th, .chybyZoznam td:last-child {{ opacity: var(--tlmene); }}
-  .chybyZoznam tr:has(+ .chybyIneRiadok) td {{ border-bottom-color: rgba(237, 218, 184, .45); }}
   /* filter podla motivu (9.12.2026): klikatelny motiv ako tah v texte */
   .chybyZoznam .chybyKlik {{ cursor: pointer; border-bottom: 1px dashed currentColor; }}
   /* podklad ako ponuka ⋮ (9.12.2026, pouzivatel) */
@@ -16173,7 +16172,6 @@ async function ukazCasteChyby() {{
   ['chybyPriebeh', 'chybyZoznam', 'chybyUlohy'].forEach((id) => {{ el(id).hidden = true; }});
   el('chybyUvod').textContent = '';
   el('chybyZoznam').innerHTML = '';
-  panel.hidden = true;
   okno.hidden = false;
   let hry = [];
   try {{ hry = (await vsetkyHry()).filter((z) => z.strana && stavVyhodnotenia(z) !== 'nie'); }}
@@ -16277,11 +16275,8 @@ async function ukazCasteChyby() {{
   }};
   riadok('th', ['', T('Chyby'), T('Úlohy')]);
   zoznam.forEach(([m, n]) => motiv(m, MOTIVY_NAZVY[m], n));
-  // "bez konkretneho motivu" vzdy posledny, za vyraznejsou ciarou (rozhodnutie pouzivatela)
-  if (ine) {{
-    const tr = motiv('iny', 'Bez konkrétneho motívu', ine);
-    if (zoznam.length) tr.classList.add('chybyIneRiadok');
-  }}
+  // "bez konkretneho motivu" vzdy posledny (rozhodnutie pouzivatela), ciary su vsetky rovnake
+  if (ine) motiv('iny', 'Bez konkrétneho motívu', ine);
   tab.hidden = false;
   el('chybyUlohy').textContent = [T('Medzi chyby sa rátajú aj hrubé chyby.'),
     klikatelne ? T('Ťuknutím na motív si precvičíš jeho úlohy.') : '',
@@ -16580,8 +16575,10 @@ document.addEventListener('click', (e) => {{
 // Vyriesene ulohy nie su druha obrazovka, ale ina SADA na tej istej - hrac tam ma dosku,
 // Analyzovať aj obe vysvetlenia bez jedineho riadku navyse. Kotva sa pri prepnuti zahadzuje:
 // ukazuje na ulohu z druhej sady, takze by v tejto aj tak neplatila.
+// > Ponuku zatvori az skutocne prepnutie sady (31.12.2026, hlasene) - okno "Nemáš žiadnu vyriešenú
+// > úlohu." ju necha otvorenu. Pravidlo pre celu appku: okno nad ponukou ju NEZATVARA (rovnako
+// > Tempo úloh, Moje časté chyby), zatvara ju len odchod na inu ulohu, sadu alebo obrazovku.
 prepniSadu.addEventListener('click', async () => {{
-  panel.hidden = true;
   // Ciel si treba zapamatat: pri prazdnej sade sa `vyrieseneSada` vracia na povodnu
   // hodnotu, takze hlaska sa NESMIE rozhodovat podla nej - povedala by presny opak toho,
   // co sa stalo ("Všetky úlohy sú vyriešené." pri prazdnom zozname vyriesenych).
@@ -16602,10 +16599,12 @@ prepniSadu.addEventListener('click', async () => {{
         return;
       }}
     }}
+    panel.hidden = true;
     await skocMoje();
     return;
   }}
   if (!PASMA.some((p) => maSadu(p.od, cielVyriesene))) {{ hlasenie(hlaska); return; }}
+  panel.hidden = true;
   vyrieseneSada = cielVyriesene;
   zamrazene.clear();
   // od najnizsej urovne sady; pasma sa nacitavaju postupne (async)
@@ -16756,6 +16755,7 @@ async function spustiSkok() {{
   const prechod = prejdiNaUroven(cislo), token = cakanieToken;
   const u = await prechod;
   if (!u) {{
+    if (!cakanie && token === cakanieToken) panel.hidden = false;      // nikam sa neskocilo
     if (!cakanie && token === cakanieToken) hlasenie('Žiadna úloha s takou alebo vyššou úrovňou tu nie je.');
     return;
   }}
@@ -16828,7 +16828,6 @@ function obnovTempoOkno() {{
 }}
 
 function otvorTempo() {{
-  panel.hidden = true;                 // ponuka sa zatvara - okno vedie prec
   // vo Vyriesenych ulohach tempo neplati - okno meni len hracovo nastavenie
   const od = !vyrieseneSada && aktivnaUloha ? aktivnaUloha.od : null;
   const zostava = od === null ? TEMPO_MAX : nevyriesenychVPasme(od);
