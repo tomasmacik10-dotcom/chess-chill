@@ -11,6 +11,7 @@ train endgames. Everything runs on your device - no account, no ads. The app spe
 |---|---|
 | `puzzle_fen.py` | the whole app - a Python script with the HTML, CSS and JavaScript templates; it generates the static website |
 | `zasady/` | privacy policy texts, one file per language |
+| `podmienky/` | terms of use, one file per language |
 | `koncovky.json` | positions for endgame training |
 | `engine/` | chess engine (Stockfish 19 Lite, WebAssembly) and precomputed opening evaluations |
 | `engine/source/` | the exact engine source code: Stockfish.js commit `54fde71` and the network `nn-61e7af4bb97d.nnue` |

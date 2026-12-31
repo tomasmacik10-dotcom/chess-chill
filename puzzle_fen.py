@@ -499,7 +499,7 @@ const CACHE = 'sachove-ulohy-{verzia}';
 // a presmerovanu odpoved Chrome pri otvoreni appky odmietne (ERR_FAILED v nainstalovanej
 // appke, ktora sa spustala z ./index.html). Stranka je ulozena pod './'.
 const SUBORY = ['./', './manifest.webmanifest',
-                './ikona-192.png', './ikona-512.png', './privacy.html'];
+                './ikona-192.png', './ikona-512.png', './privacy.html', './terms.html'];
 // Motor ma VLASTNU cache pomenovanu podla obsahu svojich suborov (od 8.10.2026, Stockfish 19
 // ma 1,8 MB): CACHE sa meni s kazdou generaciou a motor by sa inak stahoval po kazdom
 // nasadeni odznova. Novy motor = nove meno, stara cache sa pri aktivacii zmaze.
@@ -1103,6 +1103,7 @@ def napis_pwa(priecinok, riadky, args):
                  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                  '  <url><loc>https://chesschill.app/</loc></url>\n'
                  '  <url><loc>https://chesschill.app/privacy</loc></url>\n'
+                 '  <url><loc>https://chesschill.app/terms</loc></url>\n'
                  '</urlset>\n')
     with open(os.path.join(priecinok, "404.html"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write('<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
@@ -1375,6 +1376,9 @@ ZDROJ_URL = "https://github.com/tomasmacik10-dotcom/chess-chill"
 # Zasady ochrany sukromia (30.12.2026, v585): samostatna stranka privacy.html zo suborov
 # zasady/<jazyk>.md, sklada ju napis_sukromie(). Do Play Console ide https://chesschill.app/privacy
 SUKROMIE_URL = "privacy.html"
+# Podmienky pouzivania (31.12.2026, v594): terms.html zo suborov podmienky/<jazyk>.md, ta ista sablona.
+# Adresa a telefon su v podmienky/kontakt.json - do verejneho repozitara nejdu (bez neho sa riadky vynechaju)
+PODMIENKY_URL = "terms.html"
 LICHESS_DB_URL = "https://database.lichess.org/#puzzles"
 # Dalsie projekty autora v okne O aplikácii (23.12.2026, krok 12a) - len na webe
 YOUTUBE_URL = "https://www.youtube.com/@concentratomusic"
@@ -1420,24 +1424,37 @@ def napis_sukromie(priecinok):
     > neodisla. email_off: Cloudflare inak e-mail v HTML nahradi "[email protected]" a odkryje ho az
     > jeho skript - bez neho (offline, robot Googlu) by kontakt chybal.
     """
-    zdroj = os.path.join(os.path.dirname(os.path.abspath(__file__)), "zasady")
+    napis_text_stranku(priecinok, "zasady", "privacy.html", "Privacy policy")
+    napis_text_stranku(priecinok, "podmienky", "terms.html", "Terms of use")
+
+
+def napis_text_stranku(priecinok, odkial, subor, nadpis):
+    """Jedna stranka zo suborov <odkial>/<jazyk>.md - spolocna pre zasady a podmienky."""
+    zdroj = os.path.join(os.path.dirname(os.path.abspath(__file__)), odkial)
     texty = {}
+    udaje = {}
+    if os.path.exists(os.path.join(zdroj, "kontakt.json")):
+        with open(os.path.join(zdroj, "kontakt.json"), encoding="utf-8") as fh:
+            udaje = json.load(fh)
     for j in JAZYKY:
         cesta = os.path.join(zdroj, j + ".md")
         if os.path.exists(cesta):
             with open(cesta, encoding="utf-8") as fh:
                 t = fh.read()
+            for k, v in udaje.items():
+                t = t.replace("{" + k + "}", v.replace(" ", chr(160)) if k == "TELEFON" else v)
+            t = re.sub(r"(?m)^.*\{[A-Z]+\}.*\n", "", t)
             if j in ("sk", "cs", "pl"):       # jednopismenove slova nezostanu na konci riadku
                 t = re.sub(r"\b([aikosuvwzAIKOSUVWZ]) (?=\S)", lambda m: m[1] + chr(160), t)
             texty[j] = zasady_html(t.replace("Chess Chill", "Chess" + chr(160) + "Chill"))
     if "en" not in texty:
-        print("  (chyba priecinok zasady - stranka privacy.html sa nevyrobila)")
+        print(f"  (chyba priecinok {odkial} - stranka {subor} sa nevyrobila)")
         return
     casti = "\n".join(f'<article lang="{j}"{"" if j == "en" else " hidden"}>\n{t}\n</article>'
                       for j, t in texty.items())
     volby = "".join(f'<div role="option" data-j="{j}" lang="{j}">{JAZYKY[j]}</div>' for j in texty)
-    with open(os.path.join(priecinok, "privacy.html"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(SUKROMIE_STRANKA.replace("__SPAT__", IKONA_PREDOSLA).replace("__VOLBY__", volby).replace("__CASTI__", casti))
+    with open(os.path.join(priecinok, subor), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(SUKROMIE_STRANKA.replace("__NADPIS__", nadpis).replace("__SPAT__", IKONA_PREDOSLA).replace("__VOLBY__", volby).replace("__CASTI__", casti))
 
 
 SUKROMIE_STRANKA = """<!DOCTYPE html>
@@ -1446,7 +1463,7 @@ SUKROMIE_STRANKA = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#62482d">
-<title>Privacy policy - Chess Chill</title>
+<title>__NADPIS__ - Chess Chill</title>
 <style>
 html { color-scheme: dark; background: #62482d; color: #eddab8; -webkit-text-size-adjust: 100%; }
 body { margin: 0 auto; max-width: 44rem; padding: max(1rem, env(safe-area-inset-top)) 1.1rem 3rem;
@@ -1542,7 +1559,7 @@ __CASTI__
 def chybajuce_adresy():
     """Zastupne adresy - ich odkazy appka sama skryva (jeSkutocna() v PAGE)."""
     vsetky = {"Podporiť aplikáciu": PODPORA_URL, "Zdrojový kód": ZDROJ_URL,
-              "Zásady ochrany súkromia": SUKROMIE_URL}
+              "Zásady ochrany súkromia": SUKROMIE_URL, "Podmienky používania": PODMIENKY_URL}
     return [k for k, v in vsetky.items() if "example.com" in v]
 
 
@@ -2829,6 +2846,8 @@ PREKLAD_VETY = [
      "Inne projekty autora",
      "Outros projetos do autor",
      "Andere projecten van de maker"),
+    ("Podmienky používania", "Podmínky používání", "Terms of use", "Nutzungsbedingungen", "Conditions d'utilisation",
+     "Condizioni d'uso", "Condiciones de uso", "Warunki korzystania", "Termos de uso", "Gebruiksvoorwaarden"),
     ("Zásady ochrany súkromia",
      "Zásady ochrany soukromí",
      "Privacy policy",
@@ -30553,16 +30572,17 @@ document.getElementById('infoPrispiet').addEventListener('click', () => {{
 // instalaciu, YouTube a odkaz na Google Play pribudnu v kroku 10 (rozlisenie verzie).
 const ZDROJ_URL = {zdroj_url};
 const SUKROMIE_URL = {sukromie_url};
+const PODMIENKY_URL = {podmienky_url};
 const LICHESS_DB_URL = {lichess_db_url};
 // > Zásady ochrany súkromia sa otvaraju NAD appkou (iframe), nie prechodom na inu stranku
 // > (30.12.2026, hlasene z mobilu): po odchode zo stranky sa v balicku prerusilo spojenie, Podporiť
 // > aplikáciu sa po navrate ukazala az o par sekund a tlacidla poskocili; prechod by zastavil aj
 // > beziaci vypocet. Sipka v stranke vola zavriSukromie(), Späť a Esc idu cez OKNA.
 const sukromieDialog = document.getElementById('sukromieDialog');
-function otvorSukromie() {{
+function otvorSukromie(url, nazov) {{   // zasady aj podmienky (31.12.2026)
   const f = document.createElement('iframe');
-  f.title = T('Zásady ochrany súkromia');
-  f.src = SUKROMIE_URL;
+  f.title = T(nazov);
+  f.src = url;
   f.addEventListener('load', () => f.contentWindow && f.contentWindow.focus());
   sukromieDialog.replaceChildren(f);
   sukromieDialog.hidden = false;
@@ -30671,14 +30691,15 @@ document.getElementById('verziaTlacidlo').addEventListener('click', () => {{
       [tucne('iPhone'), ': ', T('otvor stránku chesschill.app v Safari, ' + SAFARI)]);
   }};
   const balicek = jeBalicek();
-  const adresy = [['Zdrojový kód', ZDROJ_URL], ['Zásady ochrany súkromia', SUKROMIE_URL]]
+  const adresy = [['Zdrojový kód', ZDROJ_URL], ['Zásady ochrany súkromia', SUKROMIE_URL],
+    ['Podmienky používania', PODMIENKY_URL]]
     .filter(([, url]) => jeSkutocna(url)).map(([text, url]) => {{
       const a = odkaz(T(text), url);
-      if (url === SUKROMIE_URL) {{
+      if (url === SUKROMIE_URL || url === PODMIENKY_URL) {{
         a.addEventListener('click', (e) => {{
           if (e.ctrlKey || e.metaKey || e.shiftKey) return;     // vlastna karta na zelanie
           e.preventDefault();
-          otvorSukromie();
+          otvorSukromie(url, text);
         }});
       }}
       return [a];
@@ -38306,6 +38327,7 @@ def write_html(meta, path, args, pecat=None):
                        kontakt_mail=json.dumps(KONTAKT_MAIL),
                        podpora_url=json.dumps(PODPORA_URL),
                        zdroj_url=json.dumps(ZDROJ_URL), sukromie_url=json.dumps(SUKROMIE_URL),
+                       podmienky_url=json.dumps(PODMIENKY_URL),
                        lichess_db_url=json.dumps(LICHESS_DB_URL),
                        youtube_url=json.dumps(YOUTUBE_URL),
                        jazyky_moznosti="".join(
