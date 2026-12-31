@@ -5043,44 +5043,91 @@ PREKLAD_VETY = [
     ("Moje časté chyby", "Moje časté chyby", "My common mistakes", "Meine häufigen Fehler",
      "Mes erreurs fréquentes", "I miei errori frequenti", "Mis errores frecuentes",
      "Moje częste błędy", "Meus erros frequentes", "Mijn veelgemaakte fouten"),
-    ("Z posledných 30 vyhodnotených hier - chyby a hrubé chyby ({n}):",
-     "Z posledních 30 vyhodnocených her - chyby a hrubé chyby ({n}):",
-     "From the last 30 evaluated games - mistakes and blunders ({n}):",
-     "Aus den letzten 30 bewerteten Partien - Fehler und grobe Fehler ({n}):",
-     "Sur les 30 dernières parties évaluées - erreurs et gaffes ({n}) :",
-     "Dalle ultime 30 partite valutate - errori ed errori gravi ({n}):",
-     "De las últimas 30 partidas evaluadas - errores y errores graves ({n}):",
-     "Z ostatnich 30 ocenionych partii - błędy i poważne błędy ({n}):",
-     "Das últimas 30 partidas avaliadas - erros e erros graves ({n}):",
-     "Uit de laatste 30 beoordeelde partijen - fouten en blunders ({n}):"),
-    ("Zo všetkých tvojich vyhodnotených hier ({n}) - chyby a hrubé chyby ({n2}):",
-     "Ze všech tvých vyhodnocených her ({n}) - chyby a hrubé chyby ({n2}):",
-     "From all your evaluated games ({n}) - mistakes and blunders ({n2}):",
-     "Aus allen deinen bewerteten Partien ({n}) - Fehler und grobe Fehler ({n2}):",
-     "Sur toutes tes parties évaluées ({n}) - erreurs et gaffes ({n2}) :",
-     "Da tutte le tue partite valutate ({n}) - errori ed errori gravi ({n2}):",
-     "De todas tus partidas evaluadas ({n}) - errores y errores graves ({n2}):",
-     "Ze wszystkich twoich ocenionych partii ({n}) - błędy i poważne błędy ({n2}):",
-     "De todas as suas partidas avaliadas ({n}) - erros e erros graves ({n2}):",
-     "Uit al je beoordeelde partijen ({n}) - fouten en blunders ({n2}):"),
+    ("Zo všetkých tvojich vyhodnotených hier ({n}):",
+     "Ze všech tvých vyhodnocených her ({n}):",
+     "From all your evaluated games ({n}):",
+     "Aus allen deinen bewerteten Partien ({n}):",
+     "Sur toutes tes parties évaluées ({n}) :",
+     "Da tutte le tue partite valutate ({n}):",
+     "De todas tus partidas evaluadas ({n}):",
+     "Ze wszystkich twoich ocenionych partii ({n}):",
+     "De todas as suas partidas avaliadas ({n}):",
+     "Uit al je beoordeelde partijen ({n}):"),
+    ("Chyby sú z posledných 30 vyhodnotených hier, úlohy zo všetkých:",
+     "Chyby jsou z posledních 30 vyhodnocených her, úlohy ze všech:",
+     "Mistakes are from your last 30 evaluated games, puzzles from all your evaluated games:",
+     "Fehler aus deinen letzten 30 bewerteten Partien, Aufgaben aus allen deinen bewerteten Partien:",
+     "Erreurs de tes 30 dernières parties évaluées, problèmes de toutes tes parties évaluées :",
+     "Errori dalle tue ultime 30 partite valutate, problemi da tutte le tue partite valutate:",
+     "Errores de tus últimas 30 partidas evaluadas, problemas de todas tus partidas evaluadas:",
+     "Błędy z twoich ostatnich 30 ocenionych partii, zadania ze wszystkich ocenionych partii:",
+     "Erros das suas últimas 30 partidas avaliadas, problemas de todas as suas partidas avaliadas:",
+     "Fouten uit je laatste 30 beoordeelde partijen, puzzels uit al je beoordeelde partijen:"),
+    ("Chyby",
+     "Chyby",
+     "Mistakes",
+     "Fehler",
+     "Erreurs",
+     "Errori",
+     "Errores",
+     "Błędy",
+     "Erros",
+     "Fouten"),
+    ("Vo svojich vyhodnotených hrách nemáš žiadnu chybu ani hrubú chybu.",
+     "Ve svých vyhodnocených hrách nemáš žádnou chybu ani hrubou chybu.",
+     "You made no mistakes or blunders in your evaluated games.",
+     "In deinen bewerteten Partien hast du keine Fehler oder groben Fehler gemacht.",
+     "Tu n'as fait aucune erreur ni gaffe dans tes parties évaluées.",
+     "Nelle tue partite valutate non hai commesso errori né errori gravi.",
+     "No has cometido errores ni errores graves en tus partidas evaluadas.",
+     "W swoich ocenionych partiach nie masz żadnych błędów ani poważnych błędów.",
+     "Você não cometeu erros nem erros graves nas suas partidas avaliadas.",
+     "Je hebt in je beoordeelde partijen geen fouten of blunders gemaakt."),
+    ("V posledných 30 vyhodnotených hrách nemáš žiadnu chybu ani hrubú chybu.",
+     "V posledních 30 vyhodnocených hrách nemáš žádnou chybu ani hrubou chybu.",
+     "You made no mistakes or blunders in your last 30 evaluated games.",
+     "In deinen letzten 30 bewerteten Partien hast du keine Fehler oder groben Fehler gemacht.",
+     "Tu n'as fait aucune erreur ni gaffe dans tes 30 dernières parties évaluées.",
+     "Nelle tue ultime 30 partite valutate non hai commesso errori né errori gravi.",
+     "No has cometido errores ni errores graves en tus últimas 30 partidas evaluadas.",
+     "W swoich ostatnich 30 ocenionych partiach nie masz żadnych błędów ani poważnych błędów.",
+     "Você não cometeu erros nem erros graves nas suas últimas 30 partidas avaliadas.",
+     "Je hebt in je laatste 30 beoordeelde partijen geen fouten of blunders gemaakt."),
+    ("Medzi chyby sa rátajú aj hrubé chyby.",
+     "Mezi chyby se počítají i hrubé chyby.",
+     "Mistakes include blunders.",
+     "Grobe Fehler zählen ebenfalls als Fehler.",
+     "Les gaffes sont comptées parmi les erreurs.",
+     "Gli errori includono anche quelli gravi.",
+     "Los errores incluyen también los graves.",
+     "Do błędów zaliczają się też poważne błędy.",
+     "Os erros incluem também os graves.",
+     "Blunders tellen ook als fouten."),
+    ("Ťuknutím na motív si precvičíš jeho úlohy.",
+     "Klepnutím na motiv si procvičíš jeho úlohy.",
+     "Tap a motif to practise its puzzles.",
+     "Tippe auf ein Motiv, um die passenden Aufgaben zu üben.",
+     "Touche un motif pour résoudre les problèmes correspondants.",
+     "Tocca un motivo per esercitarti con i problemi corrispondenti.",
+     "Toca un motivo para resolver sus problemas.",
+     "Stuknij motyw, aby przećwiczyć go w zadaniach.",
+     "Toque em um tema para resolver os problemas correspondentes.",
+     "Tik op een motief om puzzels met dat motief te oefenen."),
+    ("Úloha vznikne len z pozície, ktorá má jediné správne riešenie.",
+     "Úloha vznikne jen z pozice, která má jediné správné řešení.",
+     "A puzzle is created only from a position with a single correct solution.",
+     "Eine Aufgabe entsteht nur aus einer Stellung mit einer einzigen richtigen Lösung.",
+     "Un problème n'est créé qu'à partir d'une position ayant une seule bonne solution.",
+     "Un problema nasce solo da una posizione con un'unica soluzione corretta.",
+     "Un problema se crea solo a partir de una posición con una única solución correcta.",
+     "Zadanie powstaje tylko z pozycji, która ma jedno poprawne rozwiązanie.",
+     "Um problema só é criado a partir de uma posição com uma única solução correta.",
+     "Een puzzel ontstaat alleen uit een stelling met één juiste oplossing."),
     ("Zatiaľ nemáš žiadnu vyhodnotenú hru.", "Zatím nemáš žádnou vyhodnocenou hru.",
      "You have no evaluated games yet.", "Du hast noch keine bewertete Partie.",
      "Tu n'as encore aucune partie évaluée.", "Non hai ancora nessuna partita valutata.",
      "Todavía no tienes ninguna partida evaluada.", "Nie masz jeszcze żadnej ocenionej partii.",
      "Você ainda não tem nenhuma partida avaliada.", "Je hebt nog geen beoordeelde partij."),
-    ("Zatiaľ málo údajov.", "Zatím málo údajů.", "Not enough data yet.", "Noch zu wenig Daten.",
-     "Pas encore assez de données.", "Ancora pochi dati.", "Todavía hay pocos datos.",
-     "Na razie za mało danych.", "Ainda há poucos dados.", "Nog te weinig gegevens."),
-    ("Motív sa ukáže, keď sa zopakuje aspoň 5-krát.",
-     "Motiv se ukáže, když se zopakuje alespoň 5krát.",
-     "A motif is shown once it occurs at least 5 times.",
-     "Ein Motiv wird angezeigt, sobald es mindestens 5-mal vorkommt.",
-     "Un motif s'affiche dès qu'il apparaît au moins 5 fois.",
-     "Un motivo compare quando si ripete almeno 5 volte.",
-     "Un motivo se muestra cuando se repite al menos 5 veces.",
-     "Motyw pojawi się, gdy powtórzy się co najmniej 5 razy.",
-     "Um tema aparece quando se repete pelo menos 5 vezes.",
-     "Een motief wordt getoond zodra het minstens 5 keer voorkomt."),
     # filter uloh podla motivu (9.12.2026)
     ("Bez konkrétneho motívu",
      "Bez konkrétního motivu",
@@ -5092,21 +5139,9 @@ PREKLAD_VETY = [
      "Bez konkretnego motywu",
      "Sem tema específico",
      "Zonder concreet motief"),
-    ("úlohy: {n}", "úlohy: {n}", "puzzles: {n}", "Aufgaben: {n}", "problèmes : {n}", "problemi: {n}",
-     "problemas: {n}", "zadania: {n}", "problemas: {n}", "puzzels: {n}"),
     ("Motív:", "Motiv:", "Motif:", "Motiv:", "Motif :", "Motivo:", "Motivo:", "Motyw:", "Tema:", "Motief:"),
     ("Zrušiť filter", "Zrušit filtr", "Clear filter", "Filter aufheben", "Effacer le filtre",
      "Azzera filtro", "Quitar filtro", "Wyczyść filtr", "Limpar filtro", "Filter wissen"),
-    ("Počet úloh je zo všetkých tvojich vyhodnotených hier. Ťuknutím na motív si precvičíš jeho úlohy.",
-     "Počet úloh je ze všech tvých vyhodnocených her. Klepnutím na motiv si procvičíš jeho úlohy.",
-     "Puzzles are counted from all your evaluated games. Tap a motif to practise it.",
-     "Gezählt werden Aufgaben aus allen deinen bewerteten Partien. Tippe auf ein Motiv, um die passenden Aufgaben zu üben.",
-     "Le nombre indiqué inclut les problèmes de toutes tes parties évaluées. Touche un motif pour résoudre les problèmes correspondants.",
-     "Il conteggio include i problemi di tutte le tue partite valutate. Tocca un motivo per esercitarti con i problemi corrispondenti.",
-     "Se cuentan los problemas de todas tus partidas evaluadas. Toca un motivo para resolver sus problemas.",
-     "Liczone są zadania ze wszystkich twoich ocenionych partii. Stuknij motyw, aby przećwiczyć go w zadaniach.",
-     "A contagem inclui problemas de todas as suas partidas avaliadas. Toque em um tema para resolver os problemas correspondentes.",
-     "Het aantal puzzels is gebaseerd op al je beoordeelde partijen. Tik op een motief om puzzels met dat motief te oefenen."),
     ("Všetky úlohy s týmto motívom sú vyriešené.", "Všechny úlohy s tímto motivem jsou vyřešené.",
      "All puzzles with this motif are solved.", "Alle Aufgaben mit diesem Motiv sind gelöst.",
      "Tous les problèmes avec ce motif sont résolus.", "Tutti i problemi con questo motivo sono risolti.",
@@ -13688,17 +13723,18 @@ document.documentElement.lang = JAZYK_APPKY;
   .zalohaVolba span {{ display: block; margin-top: .25rem; font-size: .875rem; font-weight: 400; }}
   #zalohaOpis {{ margin: .45rem 0 0; white-space: pre-line; }}
   #chybyDialog .partia-okno {{ font-size: .875rem; }}
-  .chybyUvod, #chybyMalo, #chybyPriebehText {{ margin: .45rem 0; }}
+  .chybyUvod, #chybyPriebehText {{ margin: .45rem 0; }}
   .chybyTlm {{ margin: .45rem 0; font-size: .8125rem; opacity: var(--tlmene); }}
-  .chybyZoznam {{ list-style: none; padding: 0; margin: .6rem 0; }}
-  .chybyZoznam li {{ display: flex; justify-content: space-between; gap: .75rem; padding: .3rem 0;
-                    border-bottom: 1px solid rgba(237, 218, 184, .15); }}
-  .chybyZoznam li:last-child {{ border-bottom: none; }}
-  .chybyZoznam li span:last-child {{ white-space: nowrap; opacity: var(--tlmene); }}
-  /* filter podla motivu (9.12.2026): klikatelny motiv ako tah v texte, "bez motivu" za ciarou */
-  .chybyZoznam .chybyKlik {{ cursor: pointer; border-bottom: 1px dashed currentColor; align-self: flex-start; }}
-  .chybyZoznam li.chybyIneRiadok {{ margin-top: .35rem; border-top: 1px solid rgba(237, 218, 184, .25); }}
-  .chybyZoznam li:has(+ .chybyIneRiadok) {{ border-bottom: none; }}
+  /* tabulka Motiv | Chyby | Úlohy (31.12.2026), "bez konkretneho motivu" za vyraznejsou ciarou */
+  .chybyZoznam {{ width: 100%; border-collapse: collapse; margin: .6rem 0; }}
+  .chybyZoznam :is(th, td) {{ padding: .3rem 0 .3rem .9rem; text-align: right; vertical-align: top;
+                             font-weight: 400; border-bottom: 1px solid rgba(237, 218, 184, .15); }}
+  .chybyZoznam :is(th, td):first-child {{ padding-left: 0; text-align: left; width: 100%; }}
+  .chybyZoznam tr:last-child td {{ border-bottom: none; }}
+  .chybyZoznam th, .chybyZoznam td:last-child {{ opacity: var(--tlmene); }}
+  .chybyZoznam tr:has(+ .chybyIneRiadok) td {{ border-bottom-color: rgba(237, 218, 184, .45); }}
+  /* filter podla motivu (9.12.2026): klikatelny motiv ako tah v texte */
+  .chybyZoznam .chybyKlik {{ cursor: pointer; border-bottom: 1px dashed currentColor; }}
   /* podklad ako ponuka ⋮ (9.12.2026, pouzivatel) */
   #mojeFilter {{ display: flex; align-items: center; gap: .3rem; font-size: .875rem;
                  width: fit-content; max-width: 100%; box-sizing: border-box;
@@ -13709,7 +13745,7 @@ document.documentElement.lang = JAZYK_APPKY;
                      box-sizing: border-box; width: 2rem; height: 1.6rem; padding: 0;
                      margin: -.2rem 0; border: none; background: none; color: inherit;
                      opacity: var(--tlmene); }}
-  #chybyPriebeh[hidden], .chybyZoznam[hidden], #chybyMalo[hidden], .chybyTlm[hidden] {{ display: none; }}
+  #chybyPriebeh[hidden], .chybyZoznam[hidden], .chybyTlm[hidden] {{ display: none; }}
   /* okno hromadneho vyhodnotenia (6.12.2026) */
   #hromDialog .partia-okno {{ font-size: .875rem; }}
   .hromInfo, .hromText, .hromHra, .hromVysledok {{ margin: .45rem 0; }}
@@ -14658,10 +14694,8 @@ document.documentElement.lang = JAZYK_APPKY;
     <p class="chybyUvod" id="chybyUvod"></p>
     <div id="chybyPriebeh" hidden><p id="chybyPriebehText"></p><div class="stahPruh"><i></i></div>
       <p class="chybyTlm">Prvé zistenie trvá dlhšie, výsledky sa uložia.</p></div>
-    <ul class="chybyZoznam" id="chybyZoznam" hidden></ul>
-    <p id="chybyMalo" hidden>Zatiaľ málo údajov.</p>
-    <p class="chybyTlm" id="chybyHranica" hidden>Motív sa ukáže, keď sa zopakuje aspoň 5-krát.</p>
-    <p class="chybyTlm" id="chybyUlohy" hidden>Počet úloh je zo všetkých tvojich vyhodnotených hier. Ťuknutím na motív si precvičíš jeho úlohy.</p>
+    <table class="chybyZoznam" id="chybyZoznam" hidden></table>
+    <p class="chybyTlm" id="chybyUlohy" hidden></p>
     <p class="partia-potvrd"><button id="chybyZavri">Zavrieť</button></p>
   </div>
 </div>
@@ -16081,12 +16115,12 @@ function vetaStarejUlohy(st, i) {{
 // > hraca z poslednych CHYBY_HIER vlastnych vyhodnotenych hier (podla datumu hry, aj starsie
 // > vyhodnotenie). Motiv = dovod, ktory by pri tom tahu povedal Trener (trenerPosudok -
 // > spolocny kod, rovnake poradie dovodov), zaradeny podla zaciatku vety (motivZVety).
-// > Motiv sa ukaze pri aspon CHYBY_MIN vyskytoch, od najcastejsieho, s poctom; chyby bez
+// > Motivy od najcastejsieho, od 31.12.2026 uz od prveho vyskytu (predtym od 5); chyby bez
 // > motivu (trener by mlcal) len suhrnnym riadkom. Pocita sa pri otvoreni okna na hlavnom
 // > motore (vacsina cisel je v pamati z vyhodnotenia) a uklada do localStorage
 // > (MOTIVY_KEY: hra -> {{v: vyhodnotena, m: {{poltah: motiv}}}}). Zavretie okna vypocet
 // > prerusi, spocitane zostane. Rozhodnutia pouzivatela, artifact "6d - Moje časté chyby".
-const CHYBY_HIER = 30, CHYBY_MIN = 5;
+const CHYBY_HIER = 30;
 const MOTIVY_KEY = 'lichess-puzzle-motivy', MOTIVY_VERZIA = 1;   // VERZIA zvysit pri zmene zaradenia
 const MOTIVY_NAZVY = {{
   supMat: 'Prehliadnutá hrozba matu', mojMat: 'Prehliadnutá možnosť dať mat',
@@ -16136,7 +16170,7 @@ async function ukazCasteChyby() {{
   const token = ++chybyToken;
   const okno = document.getElementById('chybyDialog');
   const el = (id) => document.getElementById(id);
-  ['chybyPriebeh', 'chybyZoznam', 'chybyMalo', 'chybyHranica', 'chybyUlohy'].forEach((id) => {{ el(id).hidden = true; }});
+  ['chybyPriebeh', 'chybyZoznam', 'chybyUlohy'].forEach((id) => {{ el(id).hidden = true; }});
   el('chybyUvod').textContent = '';
   el('chybyZoznam').innerHTML = '';
   panel.hidden = true;
@@ -16159,9 +16193,18 @@ async function ukazCasteChyby() {{
       }}
     }});
   }}
-  el('chybyUvod').textContent = vsetkych >= CHYBY_HIER
-    ? T('Z posledných 30 vyhodnotených hier - chyby a hrubé chyby (' + chyby.length + '):')
-    : T('Zo všetkých tvojich vyhodnotených hier (' + vsetkych + ') - chyby a hrubé chyby (' + chyby.length + '):');
+  // bez jedinej chyby len veta - nadpis s dvojbodkou by sluboval tabulku (31.12.2026)
+  if (!chyby.length) {{
+    el('chybyUvod').textContent = T(vsetkych > CHYBY_HIER
+      ? 'V posledných 30 vyhodnotených hrách nemáš žiadnu chybu ani hrubú chybu.'
+      : 'Vo svojich vyhodnotených hrách nemáš žiadnu chybu ani hrubú chybu.');
+    return;
+  }}
+  // > Od 31.12.2026 (rozhodnutia pouzivatela): do 30 hier su chyby aj ulohy z tych istych hier, nad 30
+  // > chyby len z poslednych 30 a ulohy zo vsetkych - povie to rovno veta nad tabulkou.
+  el('chybyUvod').textContent = T(vsetkych > CHYBY_HIER
+    ? 'Chyby sú z posledných 30 vyhodnotených hier, úlohy zo všetkých:'
+    : 'Zo všetkých tvojich vyhodnotených hier (' + vsetkych + '):');
   // motivy z pamate, chybajuce sa dopocitaju (s priebehom)
   const pam = nacitajMotivy();
   const motivHry = (z) => {{
@@ -16195,7 +16238,7 @@ async function ukazCasteChyby() {{
     if (!m || m === 'iny' || !MOTIVY_NAZVY[m]) ine++;
     else pocty[m] = (pocty[m] || 0) + 1;
   }}
-  const zoznam = Object.entries(pocty).filter(([, n]) => n >= CHYBY_MIN).sort((a, b) => b[1] - a[1]);
+  const zoznam = Object.entries(pocty).sort((a, b) => b[1] - a[1]);
   // motivy vsetkych uloh z mojich hier (filter, 9.12.2026) - chybajuce sa dopocitaju
   let ulohy = [];
   try {{ ulohy = (await hryPoziadavka('readonly', (s) => s.getAll(), ULOHY_STORE)) || []; }}
@@ -16215,29 +16258,35 @@ async function ukazCasteChyby() {{
   }}
   const ulohyPocty = {{}};
   ulohy.forEach((u) => {{ ulohyPocty[u.motiv] = (ulohyPocty[u.motiv] || 0) + 1; }});
-  const ul = el('chybyZoznam');
+  const tab = el('chybyZoznam');
   let klikatelne = 0;
-  const riadok = (m, nazov, n) => {{
-    const li = document.createElement('li');
-    const a = document.createElement('span'), b = document.createElement('span');
-    const k = ulohyPocty[m] || 0;
+  const riadok = (bunka, hodnoty) => {{
+    const tr = tab.insertRow();
+    hodnoty.forEach((h) => {{
+      const b = document.createElement(bunka);
+      if (h instanceof Node) b.appendChild(h); else b.textContent = h;
+      tr.appendChild(b);
+    }});
+    return tr;
+  }};
+  const motiv = (m, nazov, n) => {{
+    const a = document.createElement('span'), k = ulohyPocty[m] || 0;
     a.textContent = T(nazov);
     if (k) {{ a.className = 'chybyKlik'; a.dataset.motiv = m; klikatelne++; }}
-    b.textContent = n + '× · ' + T('úlohy: ' + k);
-    li.append(a, b);
-    ul.appendChild(li);
-    return li;
+    return riadok('td', [a, n, k]);
   }};
-  zoznam.forEach(([m, n]) => riadok(m, MOTIVY_NAZVY[m], n));
-  // "bez konkretneho motivu" vzdy posledny, pri motivoch za ciarou (rozhodnutie pouzivatela)
+  riadok('th', ['', T('Chyby'), T('Úlohy')]);
+  zoznam.forEach(([m, n]) => motiv(m, MOTIVY_NAZVY[m], n));
+  // "bez konkretneho motivu" vzdy posledny, za vyraznejsou ciarou (rozhodnutie pouzivatela)
   if (ine) {{
-    const li = riadok('iny', 'Bez konkrétneho motívu', ine);
-    if (zoznam.length) li.classList.add('chybyIneRiadok');
+    const tr = motiv('iny', 'Bez konkrétneho motívu', ine);
+    if (zoznam.length) tr.classList.add('chybyIneRiadok');
   }}
-  ul.hidden = !ul.children.length;
-  el('chybyMalo').hidden = !!zoznam.length;
-  el('chybyHranica').hidden = false;
-  el('chybyUlohy').hidden = !klikatelne;
+  tab.hidden = false;
+  el('chybyUlohy').textContent = [T('Medzi chyby sa rátajú aj hrubé chyby.'),
+    klikatelne ? T('Ťuknutím na motív si precvičíš jeho úlohy.') : '',
+    T('Úloha vznikne len z pozície, ktorá má jediné správne riešenie.')].filter(Boolean).join(' ');
+  el('chybyUlohy').hidden = false;
 }}
 // Tuknutie na motiv v okne: zavrie ho a otvori najstarsiu nevyriesenu ulohu s motivom
 document.getElementById('chybyZoznam').addEventListener('click', (e) => {{
@@ -16542,10 +16591,18 @@ prepniSadu.addEventListener('click', async () => {{
   if (mojeRezim) {{
     // ulohy z mojich hier: prazdna sada vyriesenych = hlasenie, prazdna nevyriesenych = prazdny stav
     vyrieseneSada = cielVyriesene;
-    if (await skocMoje() || !cielVyriesene) return;
-    vyrieseneSada = false;
+    // > Najprv sa len zisti, ci v sade nieco je (31.12.2026, hlasene): kym sa do prazdnej sady preslo
+    // > a vratilo spat, uloha sa zavrela a otvorila znova - pod oknom sa prehral jej uvadzaci tah.
+    if (cielVyriesene) {{
+      await nacitajMoje();
+      if (!mojeZoznam.length) {{
+        vyrieseneSada = false;
+        await nacitajMoje();
+        hlasenie(hlaska);
+        return;
+      }}
+    }}
     await skocMoje();
-    hlasenie(hlaska);
     return;
   }}
   if (!PASMA.some((p) => maSadu(p.od, cielVyriesene))) {{ hlasenie(hlaska); return; }}
