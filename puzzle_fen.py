@@ -1464,6 +1464,7 @@ SUKROMIE_STRANKA = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#62482d">
 <title>__NADPIS__ - Chess Chill</title>
+<link rel="icon" href="ikona-192.png">
 <style>
 html { color-scheme: dark; background: #62482d; color: #eddab8; -webkit-text-size-adjust: 100%; }
 body { margin: 0 auto; max-width: 44rem; padding: max(1rem, env(safe-area-inset-top)) 1.1rem 3rem;
@@ -1519,7 +1520,8 @@ __CASTI__
   // V okne appky ma stranka to iste odsadenie zhora ako appka (miesto pre fotoaparat telefonu).
   // Drzi ho stranka, nie okno - clona zoznamu jazykov tak stmavi aj horny pas (30.12.2026).
   function odsad() { document.body.style.paddingTop = appka.getComputedStyle(appka.document.body).paddingTop; }
-  if (appka) { odsad(); window.addEventListener('resize', odsad); }
+  // V okne appky plati jazyk appky, prepinac je len na samostatnej stranke (31.12.2026, navrh pouzivatela)
+  if (appka) { odsad(); window.addEventListener('resize', odsad); el('volba').hidden = true; }
   function ukaz(j) {
     clanky.forEach(function (c) { c.hidden = c.lang !== j; });
     polozky.forEach(function (p) { p.className = p.lang === j ? 'zvolena' : ''; });
