@@ -15866,8 +15866,8 @@ function nastavHotovu(karta, je) {{
   ulozHotoveUrovne();
   // Odznacenie je jedina cesta, ako si ulohu zopakovat bez vynulovania celeho postupu -
   // preto sa s nim maze aj rozpracovanost. Bez toho by sa dohrana uloha pri dalsom otvoreni
-  // obnovila v koncovej pozicii a ten ucel by tlacidlo stratilo. (Prejavi sa to az pri
-  // dalsom otvoreni karty; v otvorenej sa na zaciatok vracia Reštart.)
+  // obnovila v koncovej pozicii a ten ucel by tlacidlo stratilo. (Otvorenu kartu postavi od
+  // zaciatku otvorOdZaciatku.)
   if (!je) {{
     zapisKrok(karta, 0);
     const h = karta._hra;
@@ -16039,7 +16039,13 @@ async function nacitajMoje() {{
 // Vstup do rezimu / prepnutie sady: ulozena uloha (ak je v sade), inak prva. Prazdna sada
 // ukaze prazdny stav. Vracia, ci sa uloha ukazala.
 async function skocMoje(prva) {{
-  const spolu = await nacitajMoje();
+  let spolu = await nacitajMoje();
+  // posledna vyriesena uloha sa medzitym vratila medzi nevyriesene - prazdna sada by po navrate
+  // z domova tvrdila, ze ulohy nie su (31.12.2026)
+  if (spolu && vyrieseneSada && !mojeZoznam.length) {{
+    vyrieseneSada = false;
+    spolu = await nacitajMoje();
+  }}
   if (!mojeRezim || document.getElementById('ulohy').hidden) return false;
   let kotva = null;
   // po zapnuti filtra najstarsia nevyriesena uloha s motivom, nie kotva (9.12.2026)
@@ -16108,7 +16114,9 @@ function oznacPokazenu(karta) {{
   ulozPokazene();
   if (karta === aktivna) obnovOtvorVyh();
 }}
+let otvorVyhToken = 0;               // starsia, este cakajuca odpoved databazy uz neplati
 async function obnovOtvorVyh() {{
+  const token = ++otvorVyhToken;
   const b = document.getElementById('otvorVyhHry');
   const u = mojeRezim && aktivna && aktivnaUloha ? aktivnaUloha.moje : null;
   let ok = false;
@@ -16118,7 +16126,7 @@ async function obnovOtvorVyh() {{
       ok = !!z && stavVyhodnotenia(z) !== 'nie';
     }} catch {{ /* bez IndexedDB */ }}
   }}
-  if (u === (aktivnaUloha && aktivnaUloha.moje)) b.disabled = !ok;
+  if (token === otvorVyhToken) b.disabled = !ok;
 }}
 document.getElementById('otvorVyhHry').addEventListener('click', async () => {{
   const u = aktivnaUloha && aktivnaUloha.moje;
@@ -16388,8 +16396,23 @@ const prepniSadu = document.getElementById('prepniSadu');
 // dalsiu, ju nechavaju otvorenu; toto tlacidlo navyse meni vlastny popis a v zavretej
 // ponuke by tu spatnu vazbu nikto nevidel (rovnako ako obe kopirovacie tlacidla).
 oznacHotovu.addEventListener('click', () => {{
-  if (aktivna) nastavHotovu(aktivna, !hotove.has(aktivna.dataset.id));
+  if (!aktivna) return;
+  const hotova = hotove.has(aktivna.dataset.id);
+  if (hotova && mojePokazene.delete(aktivna.dataset.id)) ulozPokazene();
+  nastavHotovu(aktivna, !hotova);
+  if (hotova) otvorOdZaciatku();
 }});
+// > Označiť ako nevyriešenú vrati ulohu HNED na zaciatok (31.12.2026, hlasene): dovtedy zostala stat
+// > na konci so zelenym "Vyriešené." a Dopredu po Späť dalo len "Koniec riešenia.". Karta sa postavi
+// > odznova - bez historie, zobrazeneho riesenia aj napovedy. Uloha z mojich hier prestane byt
+// > pokazena, takze Otvoriť vyhodnotenie hry (ukazuje riesenie) sa znova vypne. Ponuka zostava otvorena.
+function otvorOdZaciatku() {{
+  const u = aktivnaUloha, y = window.scrollY;
+  if (!u) return;
+  aktivnaUloha = null;               // ukazUlohu by tu istu ulohu inak neotvorila
+  ukazUlohu(u);
+  window.scrollTo({{ top: y, behavior: 'instant' }});
+}}
 
 // Riadok s riesenim (a temami) v danej karte. Vracia null pri karte partie - tam ziadne
 // riesenie nie je.
@@ -17356,11 +17379,17 @@ function kartaSNahladom() {{
   if (document.body.dataset.obrazovka === 'domov') return null;
   const karta = aktivnaKarta();
   const hra = karta && karta._hra;
-  return hra && hra.nahlad && !hra.cakaNaOverenie ? hra : null;
+  return hra && hra.nahlad && !hra.cakaNaOverenie && !hra.pokr ? hra : null;
+}}
+// Prehravane pokracovanie zastavi aj tuknutie na prazdne miesto, ako do sachovnice (31.12.2026)
+function hraPrehrava() {{
+  if (document.body.dataset.obrazovka === 'domov') return null;
+  const karta = aktivnaKarta(), hra = karta && karta._hra;
+  return hra && hra.pokr && hra.pokr.beh ? hra : null;
 }}
 document.addEventListener('pointerdown', (e) => {{
   tukNahlad = (e.isPrimary && e.button === 0 && !menuOtvorene() && !horneOkno() &&
-               kartaSNahladom()) ? {{ id: e.pointerId, x: e.clientX, y: e.clientY }} : null;
+               (kartaSNahladom() || hraPrehrava())) ? {{ id: e.pointerId, x: e.clientX, y: e.clientY }} : null;
 }});
 document.addEventListener('pointercancel', () => {{ tukNahlad = null; }});
 document.addEventListener('pointerup', (e) => {{
@@ -17369,8 +17398,9 @@ document.addEventListener('pointerup', (e) => {{
   if (!t || t.id !== e.pointerId) return;
   if (Math.hypot(e.clientX - t.x, e.clientY - t.y) > 10) return;
   if (menuOtvorene() || horneOkno() || klikatelne(e.target)) return;
-  const hra = kartaSNahladom();
-  if (hra) zrusNahlad(hra);
+  const hra = kartaSNahladom() || hraPrehrava();
+  if (hra && hra.pokr) zastavPokracovanie(hra);
+  else if (hra) zrusNahlad(hra);
 }});
 
 document.getElementById('reset').addEventListener('click', async () => {{
@@ -18624,12 +18654,10 @@ document.addEventListener('click', (e) => {{
 
 function klikNaPole(hra, i) {{
   // Ukázať pokračovanie (krok 5e, rozhodnutie pouzivatela): tuknutie do sachovnice pocas
-  // prehravania ho zastavi na aktualnom tahu, po zastaveni vrati sachovnicu na poziciu
-  if (hra.pokr) {{
-    if (hra.pokr.beh) zastavPokracovanie(hra);
-    else zrusPokracovanie(hra);
-    return;
-  }}
+  // prehravania ho zastavi na aktualnom tahu
+  // > Od 31.12.2026 (rozhodnutie pouzivatela) ho dalsie tuknutie NESKRYJE - to robi len tlacidlo
+  // > Skryť pokračovanie (a Esc). Po linii sa chodi Späť / Dopredu ako po rieseni ulohy.
+  if (hra.pokr) {{ zastavPokracovanie(hra); return; }}
   // kym bezi Overujem ťah (async volanie motora), ignorujeme dalsie kliky - inak by sa
   // mohli prekryt dva pokusy o tah a jeden z nich by "zmizol"
   if (hra.koniec || hra.cakaNaOverenie) return;
@@ -19230,8 +19258,8 @@ function tahSTrenerom(hra, tah) {{
 // ---------- Ukázať pokračovanie (6.12.2026, krok 5e, artifact "Ukázať pokračovanie (5e)") ----------
 // Pri klucovom momente (Prechadzanie), upozorneni trenera a otvorenom Vyhodnoť sa da na
 // sachovnici prehrat pokracovanie podla motora - samo, 0,6 s na poltah - a pod nim zapis
-// linie (kazdy tah sa da tuknut). "Skryť pokračovanie" (to iste tlacidlo), tuknutie do
-// sachovnice po dohrati, Späť / Dopredu alebo zmena pozicie vratia sachovnicu tam, kde bola.
+// linie (kazdy tah sa da tuknut). "Skryť pokračovanie" (to iste tlacidlo), Esc alebo zmena
+// pozicie vratia sachovnicu tam, kde bola; Späť / Dopredu idu po linii (31.12.2026).
 // Stav hry sa tym NEMENI - doska kresli hra.pokr.stavy (vykresliDosku), rad zobratych
 // figurok ma za oddelovacom "|" to, co padlo v linii (ukazZobrate).
 // > Ktora linia (rozhodnutia pouzivatela 6.12.2026, plan bod 2):
@@ -19413,12 +19441,14 @@ function krokPokracovania(hra, k) {{
   vykresliDosku(hra);
   ukazZobrate(hra);
   vykresliZapisPokr(hra);
+  obnovSipky(hra);
 }}
 // `prekresli` = false, ked hned nato kresli volajuci (nova linia, zmena pozicie)
 function zrusPokracovanie(hra, prekresli) {{
   if (!hra || !hra.pokr) return false;
   zastavPokracovanie(hra);
   hra.pokr = null;
+  obnovSipky(hra);
   vykresliZapisPokr(hra);
   if (prekresli !== false) {{ vykresliDosku(hra); ukazZobrate(hra); }}
   obnovTlacidloPokr(hra);
@@ -20764,11 +20794,18 @@ function dokonciCakajuciTah(hra) {{
 // > 7.11.2026 - zrusene v kroku 2 (rozhodnutie pouzivatela), appka ma vlastny editor
 // > a analyzu. Na Lichess zostal len odkaz na databazu uloh v O aplikácii.
 
-function aktualizujTlacidla(hra) {{
+// Späť, Dopredu a ⏮: pocas Ukázať pokračovanie sa posuva v jeho linii, inak v hre (31.12.2026)
+function obnovSipky(hra) {{
+  const p = hra.pokr, b = (t) => hra.karta.querySelector(t);
   // Späť vie vratit aj nahlad nespravneho tahu (11.10.2026) - aj na zaciatku ulohy
-  hra.karta.querySelector('.spat').disabled = hra.historia.length === 0 && !platnyNahlad(hra) &&
+  b('.spat').disabled = p ? p.krok <= 0 : hra.historia.length === 0 && !platnyNahlad(hra) &&
     !platnyReset(hra);
-  hra.karta.querySelector('.znova').disabled = hra.buducnost.length === 0;
+  b('.znova').disabled = p ? p.krok >= p.tahy.length : hra.buducnost.length === 0;
+  const z = b('.odZaciatku');
+  if (z) z.disabled = p ? p.krok <= 0 : hra.rezim === 'zaznam' && hra.historia.length === 0;
+}}
+function aktualizujTlacidla(hra) {{
+  obnovSipky(hra);
   // Analyzovat sa pocas supierovho premyslania vypina. analyzujKartu si berie poziciu uz
   // pri kliku, takze by po zaradeni za supierov tah pocitala poziciu, ktora uz na doske
   // nebude - a navrh by sa kvoli nesediacemu FEN ani nezvyraznil.
@@ -21410,10 +21447,15 @@ function resetPoziciu(karta) {{
 }}
 
 document.addEventListener('click', (e) => {{
-  // Späť / Dopredu pocas Ukázať pokračovanie len vratia sachovnicu na poziciu (plan bod 2:
-  // "tlačidlo Späť vráti dosku na kľúčový moment") - po hre sa nepohnu
-  const sd = e.target.closest('.spat, .znova');
-  if (sd && sd.closest('.p') && zrusPokracovanie(sd.closest('.p')._hra)) return;
+  // Späť / Dopredu / ⏮ pocas Ukázať pokračovanie idu po jeho tahoch, ako po rieseni ulohy (31.12.2026,
+  // ziadost pouzivatela; dovtedy ho len skryli) - hra sa pod nim nepohne
+  const sd = e.target.closest('.spat, .znova, .odZaciatku');
+  const sdHra = sd && sd.closest('.p') && sd.closest('.p')._hra;
+  if (sdHra && sdHra.pokr) {{
+    zastavPokracovanie(sdHra);
+    krokPokracovania(sdHra, sd.matches('.odZaciatku') ? 0 : sdHra.pokr.krok + (sd.matches('.znova') ? 1 : -1));
+    return;
+  }}
   const spat = e.target.closest('.spat');
   if (spat) vratTah(spat.closest('.p'));
   const znova = e.target.closest('.znova');
@@ -24463,7 +24505,7 @@ function vetaInyTah(karta, fen, res) {{
 
 function analyzujKartu(karta) {{
   // nahlad nespravneho tahu najprv zmizne - analyza pocita skutocnu poziciu
-  if (karta._hra) zrusNahlad(karta._hra);
+  if (karta._hra) {{ zrusPokracovanie(karta._hra); zrusNahlad(karta._hra); }}
   const fen = aktualnyFen(karta);
   const miesto = karta.querySelector('.analyza-miesto');
 
@@ -30403,6 +30445,12 @@ domovTlacidlo.addEventListener('click', () => {{
 
 document.getElementById('hratUlohy').addEventListener('click', () => {{
   nastavMojeRezim(false);
+  // jedina vyriesena uloha sa medzitym vratila medzi nevyriesene - prazdna sada by nemala kam
+  // swipovat (31.12.2026, ako v skocMoje)
+  if (vyrieseneSada) {{
+    zamrazene.clear();       // maSadu by inak cital zapamatany zoznam (skoc ho zahodi aj tak)
+    if (!PASMA.some((x) => maSadu(x.od, true))) vyrieseneSada = false;
+  }}
   ukazObrazovku('ulohy');
 }});
 document.getElementById('hratMoje').addEventListener('click', () => {{
@@ -36692,7 +36740,7 @@ async function napovedaOffline(karta, k, uroven, zivy) {{
 
 function napovedaKlik(karta) {{
   // nahlad nespravneho tahu najprv zmizne - napoveda hovori o skutocnej pozicii
-  if (karta._hra) zrusNahlad(karta._hra);
+  if (karta._hra) {{ zrusPokracovanie(karta._hra); zrusNahlad(karta._hra); }}
   const offline = !aiDostupne();
   const k = napovedaKontext(karta);
   if (!k) {{
