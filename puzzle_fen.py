@@ -12890,7 +12890,7 @@ document.documentElement.lang = JAZYK_APPKY;
                  gap: .25rem .05rem; padding: .125rem 0; font-size: 1.1rem; line-height: 1; }}
   .zobrateRad:empty {{ display: none; }}
   /* medzera pod tlacidlami nad radom zobratych figurok (25.12.2026, hlasene - bola 0) */
-  :is(.dohranie:not([hidden]), .koniecHry:not([hidden]), .premena-miesto:not(:empty))
+  :is(.radPodVetou:has(> .premena-miesto:not(:empty), > .dohranie:not([hidden])), .koniecHry:not([hidden]), .premena-miesto:not(:empty))
     ~ .zobrate:has(.zobrateRad:not(:empty)) {{ margin-top: .6rem; }}
   /* blok, ktory pribudol pocas zbalovania, caka skryty (posunZmeraj, posunCakajuce) */
   .posunCaka {{ display: none !important; }}
@@ -12974,6 +12974,14 @@ document.documentElement.lang = JAZYK_APPKY;
     margin: .6rem 0 0; }}
   .dohranie[hidden], .dohrVeta[hidden] {{ display: none; }}
   .dohrVeta {{ flex: 1 0 100%; font-size: .875rem; margin: 0; opacity: var(--tlmene2); }}
+  /* V ulohe Dohrať proti počítaču a Ukázať pokračovanie v jednom riadku (31.12.2026, pouzivatel):
+     spolocny flex rad, bloky samotne nemaju box; pod tlacidlami zapis linie, potom veta o pozicii */
+  .radPodVetou {{ display: flex; gap: .5rem; align-items: center; justify-content: flex-end; flex-wrap: wrap; }}
+  .radPodVetou:has(> .premena-miesto:not(:empty), > .dohranie:not([hidden])) {{ margin: .6rem 0 0; }}
+  .radPodVetou > .premena-miesto:not(:empty), .radPodVetou > .dohranie:not([hidden]) {{ display: contents; }}
+  /* Ukázať pokračovanie je v DOM prve, teda vlavo - ked pribudne, Dohrať sa nepohne */
+  .radPodVetou .pokrZapis {{ order: 2; }}
+  .radPodVetou .dohrVeta {{ order: 3; }}
   /* Obal ponuky premeny a panela s vysvetlenim (panel sa don presuva, viď otvorAi).
      > Do 25. 9. 2026 mal pevnu min-height na tri riadky napovedy, aby otvorenie napovedy
      > neposunulo tlacidla. Odkedy su tlacidla na spodku obrazovky (viď .dolneMiesto), drzi
@@ -14102,7 +14110,7 @@ document.documentElement.lang = JAZYK_APPKY;
      > vyskou, takze #panel (absolutny, ukotveny dole) sa otvara NAHOR nad tlacidla a
      > prekryje text. Na domove sa nic nemeni. */
   @media (min-aspect-ratio: 4/3) and (min-width: 40rem) and (min-height: 30rem) {{
-  .premena-miesto, .koniecHry, .dohranie {{ justify-content: flex-start; }}
+  .premena-miesto, .koniecHry, .radPodVetou {{ justify-content: flex-start; }}
   .p.partia.oproti .premena-miesto {{ justify-content: flex-end; }}
     body[data-obrazovka="ulohy"], body[data-obrazovka="hra"] {{
       --hore: 1rem;
@@ -15970,7 +15978,29 @@ function ulohaZMojej(z) {{
 // > ako v okne); uklada sa do zaznamu ulohy (`motiv`, `motivV` = MOTIVY_VERZIA, `chyba` =
 // > chybny tah). Dopocita sa pri otvoreni okna, ulohy, ktore vzniknu pocas filtra, pri
 // > nacitani zoznamu. Rozhodnutia pouzivatela, artifact "Filter úloh podľa motívu".
+const MOTIVY_NAZVY = {{
+  supMat: 'Prehliadnutá hrozba matu', mojMat: 'Prehliadnutá možnosť dať mat',
+  branieSup: 'Figúrka, ktorú súper môže zobrať', vidlicka: 'Prehliadnutá vidlička',
+  branie: 'Prehliadnuté branie', linia: 'Prehliadnuté figúrky na jednej línii',
+  uvaznenie: 'Prehliadnuté uväznenie figúrky', odkryty: 'Prehliadnutý odkrytý útok',
+  lakanie: 'Prehliadnuté prilákanie / odlákanie', premena: 'Prehliadnutá premena pešiaka',
+  hrozba: 'Prehliadnutá hrozba',
+}};
+// > Od 31.12.2026 (navrh pouzivatela) filter prezije domcek aj zatvorenie appky, ako filter Ulozenych
+// > hier - hore ho vidno a krizik ho zrusi. Sipka spat vedie do okna Moje časté chyby, len ked sa filter
+// > zapol odtial pri tejto navsteve (filterZOkna).
+const FILTER_MOJE_KEY = 'lichess-puzzle-moje-filter';
 var mojeFilter = null;      // var: ukazObrazovku() sa vola uz pri nacitani
+var filterZOkna = false;
+try {{ mojeFilter = localStorage.getItem(FILTER_MOJE_KEY); }} catch {{ /* privatny rezim */ }}
+if (mojeFilter && mojeFilter !== 'iny' && !MOTIVY_NAZVY[mojeFilter]) mojeFilter = null;
+function nastavFilter(m, zOkna) {{
+  mojeFilter = m;
+  filterZOkna = !!(m && zOkna);
+  try {{
+    if (m) localStorage.setItem(FILTER_MOJE_KEY, m); else localStorage.removeItem(FILTER_MOJE_KEY);
+  }} catch {{ /* privatny rezim */ }}
+}}
 async function motivUlohy(u, pam) {{
   if (u.motiv && u.motivV === MOTIVY_VERZIA) return u.motiv;
   const e = pam && pam.hry[u.hra];
@@ -16121,14 +16151,6 @@ function vetaStarejUlohy(st, i) {{
 // > prerusi, spocitane zostane. Rozhodnutia pouzivatela, artifact "6d - Moje časté chyby".
 const CHYBY_HIER = 30;
 const MOTIVY_KEY = 'lichess-puzzle-motivy', MOTIVY_VERZIA = 1;   // VERZIA zvysit pri zmene zaradenia
-const MOTIVY_NAZVY = {{
-  supMat: 'Prehliadnutá hrozba matu', mojMat: 'Prehliadnutá možnosť dať mat',
-  branieSup: 'Figúrka, ktorú súper môže zobrať', vidlicka: 'Prehliadnutá vidlička',
-  branie: 'Prehliadnuté branie', linia: 'Prehliadnuté figúrky na jednej línii',
-  uvaznenie: 'Prehliadnuté uväznenie figúrky', odkryty: 'Prehliadnutý odkrytý útok',
-  lakanie: 'Prehliadnuté prilákanie / odlákanie', premena: 'Prehliadnutá premena pešiaka',
-  hrozba: 'Prehliadnutá hrozba',
-}};
 // Veta trenera -> motiv ('iny' = bez konkretneho motivu). Poradie regexov je dolezite:
 // "dáš šach a zároveň vezmeš" je branie, "… a zároveň napadneš pešiaka" hrozba.
 function motivZVety(veta) {{
@@ -16292,7 +16314,7 @@ async function zapniFilter(m) {{
   zavriCasteChyby();
   panel.hidden = true;
   zavriAktivnu();
-  mojeFilter = m;
+  nastavFilter(m, true);
   mojeZoznam = [];
   vyrieseneSada = false;
   obnovFilterRiadok();
@@ -16301,7 +16323,7 @@ async function zapniFilter(m) {{
 // Zrusenie filtra (krizik, sipka spat): ta ista uloha zostane, zoznam je zas vsetkych uloh
 async function zrusFilter() {{
   if (!mojeFilter) return;
-  mojeFilter = null;
+  nastavFilter(null);
   obnovFilterRiadok();
   if (aktivna) {{
     await nacitajMoje();
@@ -18993,7 +19015,12 @@ function ukazChybnyTah(hra, pokus) {{
       return;
     }}
     dvojdielnyStav(hra, 'To nie je ono.', 'zleText', d.veta);
-    if (d.sipka) {{ n.sipka = d.sipka; kresliSipky(hra); }}
+    if (d.sipka) {{
+      n.sipka = d.sipka;
+      kresliSipky(hra);
+      n.veta = d.veta;
+      obnovTlacidloPokr(hra);          // Ukázať pokračovanie, ked je co prehrat (viď pokusPrePokr)
+    }}
   }});
 }}
 
@@ -19073,6 +19100,9 @@ async function dovodChyby(hra, pokus, n) {{
     }}
     const t = h.najlepsi;
     const sipka = jeUciTah(t) ? [naIndex(t.slice(0, 2)), naIndex(t.slice(2, 4))] : null;
+    // linia pre Ukázať pokračovanie (31.12.2026) - uz spocitana, motor sa znova nepyta
+    n.linia = {{ fenPo, pv: h.pvDlha || h.pv, rozdiel: sOcak !== null && matOcak === null &&
+      !(h.info && h.info.mate) ? sOcak - sChyba : 0 }};
     if (h.info && h.info.mate > 0) {{
       return {{ veta: h.info.mate === 1 ? 'Súper by ti dal mat.' : 'Súper by mal vynútený mat.', sipka }};
     }}
@@ -19238,13 +19268,14 @@ function poTahoch(fen, tahy) {{
   for (const t of tahy) zahraj(s, t);
   return stavNaFen(s);
 }}
-async function predlzPv(fen, pv) {{
+async function predlzPv(fen, pv, vl) {{
   const l = [];
   for (const t of (pv || [])) {{ if (!jeUciTah(t)) break; l.push(t); }}
   for (let g = 0; l.length < POKR_PREDLZ && g < 8; g++) {{
     const f = poTahoch(fen, l);
     if (!generujTahy(f).length) break;
-    const h = await hodnotenie(f, null, {{ uzly: UZLY_POZICIA }});
+    if (vl && vl.zastaveny) break;
+    const h = await hodnotenie(f, null, {{ uzly: UZLY_POZICIA }}, null, vl);
     const dalsie = (h.pvDlha || h.pv || []).filter(jeUciTah);
     if (!dalsie.length) break;
     l.push(...dalsie);
@@ -19293,7 +19324,7 @@ async function liniaPokracovania(o) {{
     const r = koniecLinie(o.fenPo, t, biele, materialPokr(o.fenPred, biele), 1);
     return r.k >= 2 && (r.mat || r.zisk >= 1) ? {{ start: o.fenPo, tahy: t.slice(0, r.k), bodky: false }} : null;
   }}
-  const trest = await predlzPv(o.fenPo, o.pvPo);
+  const trest = await predlzPv(o.fenPo, o.pvPo, o.vl);
   // > Veta hovori, co super po mojom tahu urobi (17.12.2026, v468, rozhodnutie pouzivatela -
   // > viď trestVoVete): ukaze sa TREST, nie vyber "ktora linia prinesie viac". Material sa
   // > tu rata od pozicie PO mojom tahu, ako vo vete - pri 12…♝c5 (moj tah vzal pesiaka) je
@@ -19466,7 +19497,48 @@ async function trestVoVete(fenPred, uci, d, v) {{
 function vetaOSuperovi(veta) {{
   return /^(Súper |Nov(ú|ého) |Potom by ti hrozil mat |Prehliadol si, že súper |Mat sa už |Tvoj kráľ by )/.test(veta || '');
 }}
+// > Nespravny tah v ulohe (31.12.2026, rozhodnutie pouzivatela - "neprezradi riesenie, tak nevidim
+// > dovod ho nezobrazovat"): tlacidlo hned po vete o superovi, aj bez Vyhodnotiť ťah. Ukaze sa az
+// > ked je linia hotova a ma aspon dva poltahy (jediny tah ukazuje cervena sipka), nie vypnute.
+// > Je to vzdy TREST za nespravny tah, nikdy linia po najlepsom tahu. `p.vysledok` = hotova linia.
+function nahladUlohy(hra, pokus) {{
+  const n = pokus && pokus.nahlad;
+  return !!n && !n.trener && !!n.veta && !!n.linia && n === hra.nahlad;
+}}
+// > V nevyriesenej ulohe sa linia zastavi PRED hracovym tahom, ktory je v zvysku riesenia (31.12.2026):
+// > na 108 nespravnych tahoch ho trest obsahoval 10-krat (7Wj81: ♕xb3 ♘e7+), hrac by riesenie videl.
+// > Zostane menej nez dva poltahy = nic. Po vyrieseni ci Zobraziť riešenie sa nekrati.
+// > Skratena linia musi stale ukazat to, co hovori veta (31.12.2026, rozhodnutie pouzivatela): druhe
+// > zobratie ("Potom by ti zobral aj…") v nej padne, a pri mate, premene ci zisku o tah neskor sa
+// > skratena neukaze vobec (1G6Lt: strelec z c8 padol az za tahom riesenia). `veta` = veta o superovi.
+function vetuVidno(l, k, veta) {{
+  if (!veta) return true;
+  if (typeof veta !== 'string' ||
+      !/^(Nov(ú|ého) |Súper by ti zobral |Súper ti po tvojom ťahu môže zobrať |(Prehliadol si, že|Navyše ti) súper (ti )?môže zobrať |Po tejto odpovedi )/.test(veta)) return false;
+  return !/ zobral aj /.test(veta) || materialLinie(l.start, l.tahy, DOVETOK_LINIA).kedy + 1 <= k;
+}}
+function bezRiesenia(hra, l, fenPred, veta) {{
+  if (!l || hra.volna || hra.karta.classList.contains('partia') || hotove.has(hra.karta.dataset.id) ||
+      hra.karta._videlRiesenie) return l;
+  const moje = new Set(hra.uci.filter((t, i) => i >= hra.krok && i % 2 === 0));
+  const hrac = fenPred.split(' ')[1], prvy = l.start.split(' ')[1] === hrac ? 0 : 1;
+  const k = l.tahy.findIndex((t, i) => i % 2 === prvy && moje.has(t));
+  if (k < 0) return l;
+  return k >= 2 && vetuVidno(l, k, veta) ? {{ ...l, tahy: l.tahy.slice(0, k), bodky: true }} : null;
+}}
+function liniaUlohy(hra, n) {{
+  if (n.pokrL) return n.pokrL;
+  const p = n.pokrL = liniaPokracovania({{ fenPred: n.fen, uci: n.tah, fenPo: n.linia.fenPo, pvPo: n.linia.pv,
+    rozdiel: n.linia.rozdiel, trestVeta: n.veta, lenTrest: true, vl: n }})
+    .then((l) => bezRiesenia(hra, l, n.fen, n.veta)).catch(() => null);
+  p.then((l) => {{
+    p.vysledok = l;
+    if (l && hra.nahlad === n) obnovTlacidloPokr(hra);
+  }});
+  return p;
+}}
 function liniaPokusu(hra, pokus) {{
+  if (nahladUlohy(hra, pokus)) return liniaUlohy(hra, pokus.nahlad);
   const trener = pokus.nahlad && pokus.nahlad.trener && pokus.nahlad.veta ? pokus.nahlad.veta : null;
   const kluc = pokus.fenPred + ' ' + pokus.uci + ' ' + (pokus.super ? 's' : '') + (trener ? ' t' : '');
   if (hra._pokrL && hra._pokrL.kluc === kluc) return hra._pokrL.p;
@@ -19478,9 +19550,10 @@ function liniaPokusu(hra, pokus) {{
     const uloha = !hra.karta.classList.contains('partia');
     const vyriesena = !uloha || hotove.has(hra.karta.dataset.id);
     if (pokus.super && !vyriesena) return null;
-    return liniaPokracovania({{ fenPred: pokus.fenPred, uci: pokus.uci, fenPo: d.fenPo,
+    const trestVeta = trener ? vetaOSuperovi(trener) && trener : await trestVoVete(pokus.fenPred, pokus.uci, d, v);
+    return bezRiesenia(hra, await liniaPokracovania({{ fenPred: pokus.fenPred, uci: pokus.uci, fenPo: d.fenPo,
       pvPo: d.po.pvDlha || d.po.pv, pvNaj: d.pred.pvDlha || d.pred.pv, rozdiel: v.rozdiel, lenTrest: !vyriesena,
-      trestVeta: trener ? vetaOSuperovi(trener) && trener : await trestVoVete(pokus.fenPred, pokus.uci, d, v) }});
+      trestVeta }}), pokus.fenPred, trestVeta);
   }})().catch(() => null);
   hra._pokrL = {{ kluc, p }};
   return p;
@@ -19491,6 +19564,7 @@ function pokusPrePokr(hra) {{
   if (hra.vyh) return null;
   if (platnyNahlad(hra) && hra.nahlad.trener && hra.nahlad.kriz !== null && hra.nahlad.kriz !== undefined &&
       hra.pokus && hra.pokus.nahlad === hra.nahlad) return hra.pokus;
+  if (platnyNahlad(hra) && nahladUlohy(hra, hra.pokus)) return hra.pokus;
   if (hra._vyhPokus && hra._vyhKluc === klucPokr(hra) && aiKarta === hra.karta && !aiPanel.hidden &&
       !aiPanel.classList.contains('neplatny')) return hra._vyhPokus;
   return null;
@@ -19517,6 +19591,10 @@ function obnovTlacidloPokr(hra) {{
   // ulohy) - tlacidlo sa neukaze vobec (6.12.2026, rozhodnutie pouzivatela)
   if (pokus && !hra.pokr && pokus.super && !hra.karta.classList.contains('partia') &&
       !hotove.has(hra.karta.dataset.id)) {{
+    if (b) b.remove();
+    return;
+  }}
+  if (pokus && !hra.pokr && nahladUlohy(hra, pokus) && !liniaPokusu(hra, pokus).vysledok) {{
     if (b) b.remove();
     return;
   }}
@@ -25118,14 +25196,8 @@ function ukazObrazovku(ktora) {{
   if (ktora === 'ulohy') nadpisRezimu.textContent = T(mojeRezim ? 'Úlohy z mojich hier' : 'Šachové úlohy');
   // prazdny stav uloh z mojich hier patri len tomu rezimu (ukaze ho skocMoje)
   if (ktora !== 'ulohy' || !mojeRezim) skryMojePrazdne();
-  // filter uloh podla motivu plati len do odchodu domov (9.12.2026)
-  if (ktora === 'domov' && mojeFilter) {{
-    mojeFilter = null;
-    mojeZoznam = [];
-    mojeNacitane = false;
-    zavriAktivnu();
-    obnovFilterRiadok();
-  }}
+  // sipka spat do okna Moje časté chyby patri len navsteve, v ktorej sa filter zapol
+  if (ktora === 'domov') filterZOkna = false;
   panel.hidden = true;               // rozbalena ponuka by prezila prepnutie obrazovky
   Object.entries(OBRAZOVKY).forEach(([obrazovka, trieda]) => {{
     document.querySelectorAll('.' + trieda)
@@ -25272,11 +25344,11 @@ function navZaznamenaj(predtym, teraz) {{
 function navObnovSpat() {{
   const t = navTyp();
   document.getElementById('spatTlacidlo').hidden = !(t && t !== 'domov' &&
-    ((navZasobnik && navZasobnik.length) || (t === 'mojeUlohy' && mojeFilter)));
+    ((navZasobnik && navZasobnik.length) || (t === 'mojeUlohy' && filterZOkna)));
 }}
 function navSpat() {{
   // filter uloh podla motivu: sipka ho zrusi a znova otvori okno Moje časté chyby
-  if (!navZasobnik.length && navTyp() === 'mojeUlohy' && mojeFilter) {{
+  if (!navZasobnik.length && navTyp() === 'mojeUlohy' && filterZOkna) {{
     zrusFilter();
     ukazCasteChyby();
     return true;
@@ -38002,7 +38074,7 @@ function ulozStavObnovy() {{
     if (aktivna && aktivnaUloha && (obr === 'ulohy' || zas.includes('ulohy') || zas.includes('mojeUlohy'))) {{
       st.uloha = {{ u: aktivnaUloha, hra: stavHryDoObnovy(aktivna._hra, ULOHA_STAV), karta: kartaDoObnovy(aktivna) }};
     }}
-    if (st.uloha || obr === 'ulohy') Object.assign(st, {{ moje: mojeRezim, vyriesene: vyrieseneSada, filter: mojeFilter }});
+    if (st.uloha || obr === 'ulohy') Object.assign(st, {{ moje: mojeRezim, vyriesene: vyrieseneSada, filterZOkna }});
     if (hra && (obr === 'hra' ? hra.rezim !== 'zaznam' : hra.rezim === 'fen' && zas.includes('analyza'))) {{
       st.hra = partiaDoObnovy(hra);
     }}
@@ -38061,7 +38133,7 @@ async function obnovKartu(karta, k) {{
 async function obnovUlohu(st) {{
   nastavMojeRezim(!!st.moje);
   vyrieseneSada = !!st.vyriesene;
-  mojeFilter = st.moje ? st.filter : null;
+  filterZOkna = !!(st.moje && mojeFilter && st.filterZOkna);
   obnovFilterRiadok();
   ukazObrazovku('ulohy');
   if (!st.uloha) {{ skoc(false); return; }}
@@ -38228,8 +38300,8 @@ ITEM = """<div class="p" data-id="{pid}" data-rating="{rating}"
     <p class="stav"></p>
     <!-- Dohrať proti počítaču (krok 7f, 14.12.2026): po vyrieseni / Zobraziť riešenie, vypnute
          kym motor neohodnoti poziciu na konci riesenia; pod +3 vypnute s vetou - viď obnovDohranie -->
-    <div class="napovedaMiesto"><div class="dohranie" hidden><button type="button" class="dohrat"
-      disabled>Dohrať proti počítaču</button><p class="dohrVeta" hidden>Pozícia na konci úlohy nie je jasne vyhratá.</p></div><div class="premena-miesto"></div>
+    <div class="napovedaMiesto"><div class="radPodVetou"><div class="premena-miesto"></div><div class="dohranie" hidden><button type="button" class="dohrat"
+      disabled>Dohrať proti počítaču</button><p class="dohrVeta" hidden>Pozícia na konci úlohy nie je jasne vyhratá.</p></div></div>
       <div class="zobrate"><div class="zobrateRad"></div><div class="zobrateRad"></div></div></div>
     <div class="analyza-miesto"></div>
     <div class="riesenie-riadok" hidden>
