@@ -13698,7 +13698,7 @@ document.documentElement.lang = JAZYK_APPKY;
                   gap: 1rem; }}
   #mojePrazdne[hidden] {{ display: none; }}
   /* bez ulohy na obrazovke by polozky ponuky k ulohe neurobili nic (31.12.2026) */
-  body.mojeBezUlohy :is(#oznacHotovu, #otvorVyhHry, #naAnalyzu, #partiaKopirovat, #nahlasit),
+  body.mojeBezUlohy :is(.prejstNa, #oznacHotovu, #otvorVyhHry, #naAnalyzu, #partiaKopirovat, #nahlasit),
   body.mojeZiadne #prepniSadu {{ display: none; }}
   #mojePocty {{ flex-basis: 100%; text-align: right; font-size: .875rem; color: var(--tlmene); }}
   #mojePocty[hidden] {{ display: none; }}
@@ -14868,7 +14868,7 @@ document.documentElement.lang = JAZYK_APPKY;
      zo sablony nizsie (vyrobKartu) a po prepnuti ju zmaze. Ulohy su v suboroch po pasmach
      (viď stahovanie uloh v skripte). -->
 <div id="ulohy" hidden>
-  <!-- prazdny stav rezimu "Úlohy z mojich hier" (krok 6b) - ziadna uloha v sade -->
+  <!-- prazdny stav: ulohy z mojich hier (krok 6b), od 1.1.2027 aj prazdne Vyriešené beznych uloh -->
   <div id="mojePrazdne" hidden>
     <p class="mojePrazdneVeta"></p>
     <div class="tvorbaUloh" hidden><span class="stahText"></span><div class="stahPruh"><i></i></div></div>
@@ -15542,6 +15542,10 @@ function obnovCakanie() {{
 // Kotva na navrat do rezimu uloh: ID presne urci ulohu, uroven ju zastupi, ked ID uz
 // neplati (uloha je medzitym vyriesena a skryta). Bez urovne by skok na 1550 po zavreti
 // appky spadol naspat na najlahsie ulohy, hoci si hrac vyssiu uroven zvolil zamerne.
+// > Prezeranie Vyriešených kotvu NEMENI (1.1.2027): dovtedy navrat do Nevyriešených zacal od urovne 400
+// > (prepnutie slo od najnizsej urovne) a hrac stratil miesto, kde riesil. Miesto vo Vyriešených drzi
+// > `kotvaVyriesenych`, len do zatvorenia appky.
+let kotvaVyriesenych = null;
 function ulozKotvu(karta) {{
   try {{
     localStorage.setItem(ULOHA_KEY, JSON.stringify(
@@ -15650,13 +15654,15 @@ function ukazUlohu(u) {{
     stara.classList.remove('aktivna');
   }}
   zavriAi();                       // vysvetlenie patrilo predoslej ulohe
+  skryMojePrazdne();
   const karta = vyrobKartu(u);
   document.getElementById('ulohy').appendChild(karta);
   aktivna = karta;
   aktivnaUloha = u;
   karta.classList.add('aktivna');
   spustiHru(karta);                // postavi dosku a prehra uvadzaci tah
-  if (u.moje) {{ try {{ localStorage.setItem(MOJE_KOTVA_KEY, u.id); }} catch {{ /* nevadi */ }} }}
+  if (vyrieseneSada) kotvaVyriesenych = {{ id: u.id, uroven: u.r || 0 }};
+  else if (u.moje) {{ try {{ localStorage.setItem(MOJE_KOTVA_KEY, u.id); }} catch {{ /* nevadi */ }} }}
   else ulozKotvu(karta);
   aktualizujPatu();
   // ⋮ patri k prave zobrazenej ulohe. AZ PO spustiHru (17.10.2026, hlasene z mobilu pri
@@ -15766,6 +15772,7 @@ function aktualizujPatu() {{
   document.getElementById('mojeChyby').hidden = !mojeRezim;
   if (mojeRezim) {{ aktualizujPatuMoje(); return; }}
   obnovFilterRiadok();
+  prepniSadu.textContent = T(vyrieseneSada ? 'Nevyriešené úlohy' : 'Vyriešené úlohy');
   if (!aktivna) {{ podnadpisRezimu.textContent = ''; drzVyskuPodnadpisu([]); return; }}
   const zoz = zamrazene.get(aktivnaUloha.od) || [];
   const i = zoz.findIndex((u) => u.id === aktivnaUloha.id);
@@ -15825,7 +15832,6 @@ function aktualizujPatu() {{
   }}
   oznacHotovu.textContent = T(hotova ? 'Označiť ako nevyriešenú' : 'Označiť ako vyriešenú');
   popisRiesenia();
-  prepniSadu.textContent = T(vyrieseneSada ? 'Nevyriešené úlohy' : 'Vyriešené úlohy');
 }}
 
 // Podnadpis a sipky v rezime uloh z mojich hier: len "Z hry: <nazov>" (+ "Vyriešené.").
@@ -15884,7 +15890,7 @@ function nastavHotovu(karta, je) {{
 async function skoc() {{
   if (mojeRezim) return skocMoje();
   zamrazene.clear();
-  const kotva = nacitajKotvu();
+  const kotva = (vyrieseneSada && kotvaVyriesenych) || nacitajKotvu();
   const uroven = kotva && kotva.uroven ? kotva.uroven : VYCHODISKOVE_PASMO;
   const prechod = prejdiNaUroven(uroven, kotva && kotva.id);
   const token = cakanieToken;
@@ -15931,6 +15937,7 @@ function nastavMojeRezim(m) {{
   mojeZoznam = [];
   mojeNacitane = false;
   vyrieseneSada = false;
+  kotvaVyriesenych = null;
   mojeRezim = m;
 }}
 
@@ -16038,22 +16045,24 @@ async function nacitajMoje() {{
 }}
 // Vstup do rezimu / prepnutie sady: ulozena uloha (ak je v sade), inak prva. Prazdna sada
 // ukaze prazdny stav. Vracia, ci sa uloha ukazala.
-async function skocMoje(prva) {{
+async function skocMoje(prva, zostan) {{
   let spolu = await nacitajMoje();
   // posledna vyriesena uloha sa medzitym vratila medzi nevyriesene - prazdna sada by po navrate
   // z domova tvrdila, ze ulohy nie su (31.12.2026)
-  if (spolu && vyrieseneSada && !mojeZoznam.length) {{
+  if (spolu && !zostan && vyrieseneSada && !mojeZoznam.length) {{
     vyrieseneSada = false;
     spolu = await nacitajMoje();
   }}
   if (!mojeRezim || document.getElementById('ulohy').hidden) return false;
   let kotva = null;
   // po zapnuti filtra najstarsia nevyriesena uloha s motivom, nie kotva (9.12.2026)
-  if (!prva) try {{ kotva = localStorage.getItem(MOJE_KOTVA_KEY); }} catch {{ /* bez ulozenia */ }}
+  if (!prva) try {{
+    kotva = vyrieseneSada && kotvaVyriesenych ? kotvaVyriesenych.id : localStorage.getItem(MOJE_KOTVA_KEY);
+  }} catch {{ /* bez ulozenia */ }}
   const u = mojeZoznam.find((x) => x.id === kotva) || mojeZoznam[0];
   if (!u) {{ zavriAktivnu(); ukazMojePrazdne(spolu); return false; }}
-  skryMojePrazdne();
   ukazUlohu(u);
+  skryMojePrazdne();
   return true;
 }}
 // > Prazdna obrazovka (31.12.2026, otazka pouzivatela "co otvori ⋮?"): Označiť ako vyriešenú, Prejsť
@@ -16071,7 +16080,8 @@ function ukazMojePrazdne(spolu) {{
   el.querySelector('.mojePrazdneVeta').textContent = T(mojeFilter
     ? (vyrieseneSada ? 'Zatiaľ nemáš vyriešenú žiadnu úlohu s týmto motívom.'
        : spolu ? 'Všetky úlohy s týmto motívom sú vyriešené.' : 'Zatiaľ tu nie sú žiadne úlohy s týmto motívom.')
-    : spolu && !vyrieseneSada
+    : vyrieseneSada ? 'Nemáš žiadnu vyriešenú úlohu.'
+    : spolu
     ? 'Všetky úlohy z tvojich hier sú vyriešené. Nové vzniknú z chýb v ďalších hrách.'
     : 'Zatiaľ tu nie sú žiadne úlohy. Vznikajú z tvojich chýb v odohraných hrách.');
   el.hidden = false;
@@ -16378,7 +16388,7 @@ function noveMojeUlohy() {{
   ukazTvorbuUloh();
   if (mojeRezim) obnovMojePocty();
   if (mojeRezim && !aktivna && !document.getElementById('ulohy').hidden &&
-      !document.getElementById('mojePrazdne').hidden) skocMoje();
+      !document.getElementById('mojePrazdne').hidden) skocMoje(false, true);
 }}
 
 setTimeout(pripravStahovanie, 0);
@@ -16400,12 +16410,33 @@ oznacHotovu.addEventListener('click', () => {{
   const hotova = hotove.has(aktivna.dataset.id);
   if (hotova && mojePokazene.delete(aktivna.dataset.id)) ulozPokazene();
   nastavHotovu(aktivna, !hotova);
-  if (hotova) otvorOdZaciatku();
+  if (hotova === vyrieseneSada) presunDoDruhejSady();
+  else if (hotova) otvorOdZaciatku();
 }});
+// > Rucne oznacena uloha HNED odide zo zobrazenej sady (31.12.2026, rozhodnutie pouzivatela - hrac ma
+// > hned vidiet, ze sa prikaz vykonal): ukaze sa dalsia, inak predosla. V prazdnych Vyriešených hrac
+// > ZOSTANE a vidi "Nemáš žiadnu vyriešenú úlohu." (1.1.2027, rozhodnutie pouzivatela - appka ho nema
+// > presuvat do Nevyriešených, tie otvori sam z ponuky alebo dalsim vstupom z domova). Vedie to na inu ulohu, preto sa ponuka zavrie (ako Prejsť na). Uloha vyriesena TAHMI
+// > zostava na mieste - hrac si ju moze este prejst, vyhodnotit alebo dohrat.
+async function presunDoDruhejSady() {{
+  const u = aktivnaUloha;
+  panel.hidden = true;
+  const ide = await posunUlohu(1) || await posunUlohu(-1);
+  const zoz = mojeRezim ? mojeZoznam : (zamrazene.get(u.od) || []);
+  const i = zoz.findIndex((x) => x.id === u.id);
+  if (i >= 0) zoz.splice(i, 1);
+  if (ide) {{ aktualizujPatu(); return; }}
+  if (aktivnaUloha !== u) return;          // medzitym odisiel inam
+  zavriAktivnu();
+  if (mojeRezim) skocMoje(false, true);
+  else if (vyrieseneSada) {{ zamrazene.clear(); ukazMojePrazdne(1); }}
+  else skoc();
+}}
 // > Označiť ako nevyriešenú vrati ulohu HNED na zaciatok (31.12.2026, hlasene): dovtedy zostala stat
 // > na konci so zelenym "Vyriešené." a Dopredu po Späť dalo len "Koniec riešenia.". Karta sa postavi
 // > odznova - bez historie, zobrazeneho riesenia aj napovedy. Uloha z mojich hier prestane byt
 // > pokazena, takze Otvoriť vyhodnotenie hry (ukazuje riesenie) sa znova vypne. Ponuka zostava otvorena.
+// > Plati pre ulohu, ktora do zobrazenej sady patri (prave vyriesena medzi nevyriesenymi).
 function otvorOdZaciatku() {{
   const u = aktivnaUloha, y = window.scrollY;
   if (!u) return;
@@ -16628,6 +16659,7 @@ prepniSadu.addEventListener('click', async () => {{
   // hodnotu, takze hlaska sa NESMIE rozhodovat podla nej - povedala by presny opak toho,
   // co sa stalo ("Všetky úlohy sú vyriešené." pri prazdnom zozname vyriesenych).
   const cielVyriesene = !vyrieseneSada;
+  kotvaVyriesenych = null;           // do Vyriešených sa vstupuje odznova
   const hlaska = cielVyriesene ? 'Nemáš žiadnu vyriešenú úlohu.'
                                : 'Všetky úlohy v tejto sade sú vyriešené.';
   if (mojeRezim) {{
@@ -16652,9 +16684,15 @@ prepniSadu.addEventListener('click', async () => {{
   panel.hidden = true;
   vyrieseneSada = cielVyriesene;
   zamrazene.clear();
-  // od najnizsej urovne sady; pasma sa nacitavaju postupne (async)
-  const prechod = prejdiNaUroven(0), token = cakanieToken;
+  // Vyriešené od najnizsej urovne, Nevyriešené tam, kde hrac skoncil (1.1.2027); pasma sa
+  // nacitavaju postupne (async)
+  const k = cielVyriesene ? null : nacitajKotvu();
+  let prechod = prejdiNaUroven(k ? k.uroven : 0, k && k.id), token = cakanieToken;
   if (await prechod || cakanie || token !== cakanieToken) return;
+  if (k) {{                            // od jeho urovne vyssie uz nic nie je
+    prechod = prejdiNaUroven(0); token = cakanieToken;
+    if (await prechod || cakanie || token !== cakanieToken) return;
+  }}
   // nic sa nenaslo (vyriesene ulohy, ktore v sade nie su) - prazdna sada by nechala
   // prazdnu obrazovku
   vyrieseneSada = !cielVyriesene;
@@ -38122,7 +38160,7 @@ function ulozStavObnovy() {{
     if (aktivna && aktivnaUloha && (obr === 'ulohy' || zas.includes('ulohy') || zas.includes('mojeUlohy'))) {{
       st.uloha = {{ u: aktivnaUloha, hra: stavHryDoObnovy(aktivna._hra, ULOHA_STAV), karta: kartaDoObnovy(aktivna) }};
     }}
-    if (st.uloha || obr === 'ulohy') Object.assign(st, {{ moje: mojeRezim, vyriesene: vyrieseneSada, filterZOkna }});
+    if (st.uloha || obr === 'ulohy') Object.assign(st, {{ moje: mojeRezim, vyriesene: vyrieseneSada && !!aktivna, filterZOkna }});
     if (hra && (obr === 'hra' ? hra.rezim !== 'zaznam' : hra.rezim === 'fen' && zas.includes('analyza'))) {{
       st.hra = partiaDoObnovy(hra);
     }}
