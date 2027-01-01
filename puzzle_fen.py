@@ -12957,8 +12957,13 @@ document.documentElement.lang = JAZYK_APPKY;
            padding: 0 .1rem; }}
   .pTah.aktualny {{ border-bottom-style: solid; background: rgba(255,255,255,.14);
                     border-radius: 3px 3px 0 0; }}
-  .zobrateRad .zOddel {{ display: inline-flex; align-items: center; justify-content: center;
+  /* Oddelovac figurok z pokracovania je od 1.1.2027 NAKRESLENA ciara (variant B, pripomienka
+     testera): znak "|" sadzalo kazde pismo inak a na mobile koncil nad spodkom figurok.
+     Spodok obalu je spodok podstavca (viď .zSym). */
+  .zobrateRad .zOddel {{ display: inline-flex; align-items: flex-end; justify-content: center;
                          width: .9rem; height: 1.5rem; opacity: var(--tlmene); }}
+  /* border, nie pozadie - to sa na mobile zaokruhlilo raz na 3, raz na 5 bodov displeja */
+  .zobrateRad .zOddel::before {{ content: ''; height: 1.3rem; border-left: 1.5px solid currentColor; }}
   .sPokr .vyhSipkyVeta {{ display: none; }}
   .vyhPokracovanie.zapnute {{ background: rgba(237, 218, 184, .22); }}
   .premena-miesto:empty {{ display: none; margin: 0; }}
@@ -17590,7 +17595,7 @@ function ukazZobrate(hra) {{
   const rady = hra.karta.querySelectorAll('.zobrateRad');
   if (rady.length < 2) return;
   // > Ukázať pokračovanie (krok 5e, plan bod 2): figurky zobrate v linii su za oddelovacom
-  // > "|", aby bolo jasne, co je z hry a co len z pokracovania; po navrate zmiznu.
+  // > (zvisla ciara), aby bolo jasne, co je z hry a co len z pokracovania; po navrate zmiznu.
   if (hra.pokr) {{
     const p = hra.pokr;
     [true, false].forEach((biele, i) => {{
@@ -17608,11 +17613,11 @@ function ukazZobrate(hra) {{
         rady[i].appendChild(s);
       }};
       for (const t of zaklad) pridaj(t);
-      // oddelovac len ked v rade uz su figurky z hry (plan bod 2)
-      if (nove.length && zaklad.length) {{
+      // oddelovac pred figurkami z pokracovania VZDY, aj na zaciatku riadka (1.1.2027,
+      // pripomienka testera - bez neho nebolo jasne, ze figurka padla az v pokracovani)
+      if (nove.length) {{
         const o = document.createElement('span');
         o.className = 'zOddel';
-        o.textContent = '|';
         rady[i].appendChild(o);
       }}
       for (const t of nove) pridaj(t, ' zPokr');
@@ -19299,7 +19304,7 @@ function tahSTrenerom(hra, tah) {{
 // linie (kazdy tah sa da tuknut). "Skryť pokračovanie" (to iste tlacidlo), Esc alebo zmena
 // pozicie vratia sachovnicu tam, kde bola; Späť / Dopredu idu po linii (31.12.2026).
 // Stav hry sa tym NEMENI - doska kresli hra.pokr.stavy (vykresliDosku), rad zobratych
-// figurok ma za oddelovacom "|" to, co padlo v linii (ukazZobrate).
+// figurok ma za zvislou ciarou to, co padlo v linii (ukazZobrate).
 // > Ktora linia (rozhodnutia pouzivatela 6.12.2026, plan bod 2):
 // > - PODLA VETY (od 17.-18.12.2026, v468 a v473): veta hovori, co super po mojom tahu urobi
 // >   -> trest za moj tah (linia po nom); veta hovori o lepsom tahu -> linia po NAJLEPSOM
